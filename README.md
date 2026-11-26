@@ -56,6 +56,11 @@ Actual results and outstanding hosted verification are tracked in [IMPLEMENTATIO
 
 ## Provider status and boundaries
 
+**Clinical studies demo**. Sign in and open Clinical studies (`/studies`), search
+for `asthma` or `NCT02046759`, and open a result to see the source record.
+The read-only directory uses public ClinicalTrials.gov records and requires no
+API key or subscription. Enter public search terms and study IDs only.
+
 Supabase API reachability was verified by the user. Local application/SQL integration tests use the test fixture; hosted migrations, real email delivery and live end-to-end acceptance remain pending. Identity is DEMO (never a real verification); LinkedIn OAuth/import, external email campaigns, SMS/WhatsApp, payments, licensed datasets and AI media providers are BLOCKED/unimplemented. No service pretends to be live. Production acceptance and live integrations remain pending; marketplace and Studio workflows are locally implemented.
 
 References: [Supabase Auth HTTP API](https://supabase.github.io/auth/), [email templates](https://supabase.com/docs/guides/auth/auth-email-templates), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [SQL migrations](https://supabase.com/docs/guides/local-development/database-migrations).

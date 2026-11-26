@@ -1,0 +1,141 @@
+{\rtf1\ansi\ansicpg1252\deff0\nouicompat\deflang2057{\fonttbl{\f0\fnil\fcharset0 Calibri;}{\f1\fnil Calibri;}}
+{\colortbl ;\red0\green0\blue255;}
+{\*\generator Riched20 10.0.19041}\viewkind4\uc1 
+\pard\sa200\sl276\slmult1\qc\b\f0\fs44\lang9 Netcozy Connect multi language voiceover for generation of mass marketing videos and materials for the platform\par
+\par
+
+\pard\sa200\sl276\slmult1 {\fs22{\field{\*\fldinst{HYPERLINK https://share.google/aimode/OmnmPz9tJLnT62vcE }}{\fldrslt{https://share.google/aimode/OmnmPz9tJLnT62vcE\ul0\cf0}}}}\f0\fs22\par
+\par
+\par
+\par
+\par
+AI Mode\par
+All\par
+Images\par
+Videos\par
+News\par
+Maps\par
+Shopping\par
+Books\par
+Flights\par
+Finance\par
+There is no single off-the-shelf API that does both tasks end-to-end out of the box; instead, I would pair a web extraction API like Firecrawl with a reasoning LLM API like OpenAI or Google Gemini.\par
+To build this autonomously, split the pipeline into two API layers: one to crawl and structure a company's website, and another to synthesize that data with your topic into a final script.\par
+1. Web Extraction & Company Analysis APIs\par
+These APIs crawl a target company\rquote s domain (such as /about, /products, and /services), bypass anti-bot protections, and convert messy HTML into clean Markdown or structured JSON for an LLM.\par
+Parallel Web Systems +1\par
+API\tab Best For\tab Key Capabilities\tab Starting Pricing\par
+Firecrawl\tab Whole-site crawling & structured extraction\tab Maps entire domains, renders JavaScript, and extracts structured JSON schemas of products/services.\tab Free: 1,000 credits/mo\par
+Hobby: $16\f1\endash $19/mo (5,000 credits)\par
+Jina Reader\tab Zero-setup single-page scraping\tab Prepends r.jina.ai/ to any URL to strip navigation/ads and return clean LLM-ready Markdown.\tab Free: 20 RPM (no key) or 10M free tokens with key\par
+Paid: ~$0.05 per 1M tokens\par
+Tavily\tab Combined web search & multi-URL extraction\tab Searches the live web for company mentions/reviews and extracts clean content from up to 5 URLs per credit.\tab Free: 1,000 credits/mo\par
+Pay-as-you-go: $0.008/credit\par
+Parallel Extract\tab High-volume, low-cost URL reading\tab Handles JavaScript-heavy sites and PDFs, returning focused excerpts or full Markdown.\tab Pay-as-you-go: $1 per 1,000 URLs\par
+\par
+    Why Firecrawl wins for company analysis. You can pass a single root domain to Firecrawl's /map and /crawl endpoints to automatically discover and read every product and service page without hardcoding URLs.\par
+    Firecrawl\par
+\par
+2. Autonomous Script Generation APIs\par
+Once the extraction API returns the company's offerings, pass that context alongside your topic into a text generation API using Structured Outputs (JSON mode) so the script is ready for downstream video, audio, or outreach tools.\par
+\par
+    OpenAI API. Use gpt-4o-mini for high-volume, ultra-low-cost script generation, or gpt-4o when you need stronger copywriting hooks and nuanced product positioning.\par
+    Google Gemini API. Ideal if you are crawling dozens of pages per company, as Gemini's massive context window easily ingests entire site dumps without needing complex chunking or vector databases.\par
+    Anthropic Claude API. Strong choice for natural-sounding, conversational scripts (such as video voiceovers, cold outreach, or podcast reads) that avoid repetitive AI phrasing.\par
+\par
+Recommended Autonomous Workflow\par
+\par
+    Discover & Extract. Call Firecrawl's /crawl endpoint (or Tavily's /search + /extract) on the target company's URL to gather their value propositions, pricing tiers, and product features.\par
+    Firecrawl +1\par
+    Analyze & Synthesize. Send the extracted Markdown and your target topic to your chosen LLM API with a system prompt instructing it to map the company's specific pain-point solutions to your topic.\par
+    Format Output. Enforce a JSON schema on the LLM response (e.g., hook, body_paragraphs, call_to_action, visual_cues) so your application can immediately feed the script into a TTS voice API or video renderer.\par
+\par
+To help narrow down the exact API stack and estimate per-script costs, let me know:\par
+\par
+    Script format (short-form social video, cold email/SMS, sales call script, or long-form video)\par
+    Input source (only the company's website URL, or also external news/LinkedIn data)\par
+    Monthly volume of scripts you plan to generate\par
+\par
+To generate tens of thousands of scripts at the lowest possible cost, I would combine Jina Reader with Google Gemini 2.5 Flash-Lite using the Batch API, which drops total API costs to roughly $1.33 per 1,000 scripts ($13.25 for 10,000).\par
+justinmckelvey.com +1\par
+At high volume, web scraping is the biggest hidden expense\emdash not the LLM. Replacing per-page credit scrapers with token-billed extraction and batch inference cuts costs by over 80%.\par
+Cost Comparison at Scale (10,000 vs. 50,000 Scripts)\par
+Assumes 3 pages scraped per company (~12,000 extracted tokens) + 500 prompt/topic tokens in, and a ~350-word script (500 tokens) out.\par
+Pipeline Stack\tab Scraping Cost (10k / 50k)\tab LLM Cost (10k / 50k)\tab Total Cost (10k Scripts)\tab Total Cost (50k Scripts)\tab Cost Per Script\par
+Ultra-Low-Cost Cloud (Best Value)\par
+Jina Reader + Gemini 2.5 Flash-Lite (Batch)\tab $6.00 / $30.00\tab $7.25 / $36.25\tab $13.25\tab $66.25\tab $0.0013\par
+Zero-Scraping-Fee Hybrid\par
+Self-hosted Crawl4AI + Gemini 2.5 Flash-Lite (Batch)\tab $0.00 (VPS compute only)\tab $7.25 / $36.25\tab $7.25\tab $36.25\tab $0.0007\par
+Real-Time (No Batch Delay)\par
+Jina Reader + Gemini 2.5 Flash-Lite (Standard)\tab $6.00 / $30.00\tab $14.50 / $72.50\tab $20.50\tab $102.50\tab $0.0021\par
+Managed Crawler + OpenAI\par
+Firecrawl + GPT-4o mini (Batch)\tab $99.00 / $399.00\tab $10.88 / $54.38\tab $109.88\tab $453.38\tab $0.0091\endash $0.011\par
+Why This Stack Wins on Price\par
+\par
+    Token-based scraping (Jina Reader). Instead of paying $0.001\endash $0.002 per page on credit-based crawlers, Jina strips HTML boilerplate into clean Markdown and charges $0.05 per 1 million output tokens (with 10 million tokens free to start). If you run your own worker servers, open-source Crawl4AI eliminates scraping API fees entirely.\par
+    Sub-penny LLM generation (Gemini 2.5 Flash-Lite). Priced at $0.10 per 1M input tokens and $0.40 per 1M output tokens, it handles 1M-token context windows\emdash meaning you can dump an entire company's scraped pages into one prompt without building a vector database.\par
+    justinmckelvey.com +1\par
+    50% Batch API discount. Both Google Gemini and OpenAI cut token rates in half when you submit jobs asynchronously via their Batch APIs (returning results within 24 hours).\par
+    OpenAI Developers +1\par
+\par
+3 Architecture Rules to Keep Costs Under $0.002/Script\par
+\par
+    Cache company profiles. If you generate multiple topic-based scripts for the same company, extract and summarize their products/services once into a compact 300-token JSON profile. Reusing that profile eliminates repeat scraping and cuts LLM input tokens by 95%.\par
+    Target /sitemap.xml first. Fetch the domain's sitemap via a standard HTTP request ($0), filter for URLs containing /products, /services, /solutions, or /about, and only pass those 2\endash 4 high-signal URLs to Jina Reader.\par
+    Use X-Remove-Selector headers. When calling {{\field{\*\fldinst{HYPERLINK https://jina.ai }}{\fldrslt{https://jina.ai\ul0\cf0}}}}\f1\fs22 , pass CSS selectors to drop footers, cookie banners, and blog sidebars so you don't pay for junk tokens on either the scraper or the LLM.\par
+    Jina AI\par
+\par
+Try without personalization\par
+To generate tens of thousands of scripts in as many languages as possible at the lowest cost, I would pair Jina Reader with Google Gemini 2.5 Flash-Lite (or Gemini 3.1 Flash-Lite) via the Batch API using an "Extract-Once, Localize-Many" pipeline\emdash which scales to 100+ languages for $2.69 to $13.25 per 10,000 scripts.\par
+For multilingual runs, never re-scrape or feed raw website dumps into every language prompt. Extracting a compact JSON company profile first and generating localized scripts from that profile cuts token costs by roughly 80%.\par
+Multilingual Cost Comparison (10,000 Scripts)\par
+Scenario A assumes 10,000 unique company-language pairs (12k scraped tokens + 500 prompt tokens in, 500 script tokens out). Scenario B assumes 1,000 companies localized into 10 languages each (10,000 total scripts).\par
+Pipeline Stack\tab Language Coverage\tab Scenario A: 10k Unique Companies\tab Scenario B: 1k Companies \f0\'d7 10 Languages\tab Notes\par
+Jina Reader + Gemini 2.5 Flash-Lite (Batch)\tab 100+ languages\tab $13.25\tab $2.69\tab Lowest cost overall ($0.05/1M in, $0.20/1M out in Batch). Still live on Gemini Developer API.\par
+Jina Reader + Gemini 3.1 Flash-Lite (Batch)\tab 100+ languages\tab $25.38\tab $5.58\tab Best long-term Google option ($0.125/1M in, $0.75/1M out in Batch) with stronger native translation.\par
+Jina Reader + DeepSeek V4.1 Flash (Off-Peak)\tab Major global & Asian languages\tab $27.75\tab $4.92\tab No batch delay required; off-peak rates ($0.15/1M in, $0.60/1M out) + $0.003/1M context cache hits.\par
+Self-Hosted Crawl4AI + Gemini 2.5 Flash-Lite\tab 100+ languages\tab $7.25\tab $2.09\tab Eliminates Jina Reader's $0.05/1M scraping fee if you run your own headless browser workers.\par
+Why This Stack Excels at Massive Multilingual Scale\par
+\par
+    Broadest language reach (Google Gemini). Gemini models natively support over 100 languages (and handle low-resource dialects far better than smaller open-weights models), making them ideal when you want to maximize language coverage without chaining a separate translation API like DeepL.\par
+    Language-agnostic web scraping (Jina Reader). Jina\rquote s underlying HTML-to-Markdown parser (ReaderLM-v2) natively parses non-Latin scripts\f1\emdash including Chinese, Japanese, Korean, Arabic, Russian, Vietnamese, and Thai\emdash without mangling UTF-8 characters or pricing differently by language.\par
+    Jina AI +1\par
+    Native cultural adaptation over literal translation. Passing the company's structured data directly into the target-language prompt lets the LLM adapt idioms, tone, and calls-to-action natively in one pass rather than translating word-for-word from English.\par
+\par
+3 Rules for Ultra-Cheap Multilingual Generation\par
+\par
+    Separate extraction from localization. Run a single pass per company to extract a language-neutral, 300-token JSON summary (core_products, target_audience, key_differentiators, pricing_tier). Feed that tiny JSON\emdash not the 12,000-token raw website\emdash into your 10,000 language prompts.\par
+    Account for non-Latin token inflation. Languages like Arabic, Hindi, Japanese, and Korean require roughly 1.5\f0\'d7 to 2.5\'d7 more output tokens than English for the exact same script length. Set max_output_tokens generously (e.g., 1,200 tokens instead of 500) so non-English scripts do not get cut off mid-sentence.\par
+    Use Structured Outputs (response_schema) with English keys. Force the LLM to return JSON with English field names ("hook", "body", "cta") and localized values so your downstream automation or voiceover pipeline parses all 100+ languages identically.\par
+\par
+Try without personalization\par
+To generate tens of thousands of voiceovers end-to-end at the lowest cost, I would pair Jina Reader + Google Gemini 2.5 Flash-Lite (Batch) for company analysis and scriptwriting with Google Cloud Text-to-Speech (WaveNet) for audio synthesis\f1\emdash bringing total end-to-end production to roughly $6.50 per 10,000 voiceovers (or ~$0.00065 each).\par
+At tens of thousands of units, voice synthesis dominates your bill\emdash costing 5\f0\'d7 to 30\'d7 more than scraping and script generation combined. Using character-billed cloud TTS APIs instead of creator-focused voice platforms keeps costs at fractions of a penny per recording.\par
+End-to-End Cost Comparison (10,000 vs. 50,000 Voiceovers)\par
+Assumes 3 scraped pages (~12k tokens) + 500 prompt tokens in, a ~250-word spoken script (~1,500 characters / ~60 seconds of audio) out, and assumes free monthly tiers are already exhausted.\par
+Voiceover API Layer\tab TTS Pricing Model\tab Scrape + Script Cost (10k)\tab Voiceover Cost (10k)\tab Total End-to-End (10k)\tab Total End-to-End (50k)\par
+Google Cloud TTS (WaveNet) (Best Value)\tab $4.00 / 1M chars (4M free/mo)\tab $12.75\tab $44.00 (after 4M free)\tab $56.75\tab $296.75\par
+Google Cloud TTS (Neural2)\tab $16.00 / 1M chars (1M free/mo)\tab $12.75\tab $224.00 (after 1M free)\tab $236.75\tab $1,246.75\par
+Azure Speech (Neural)\tab $15.00 / 1M chars (500k free/mo)\tab $12.75\tab $217.50 (after 500k free)\tab $230.25\tab $1,210.25\par
+Google Gemini 3.8 Flash-Lite TTS\tab $0.50/1M text in + $6.00/1M audio out\tab $12.75\tab ~$92.50 (25 tokens/sec)\tab $105.25\tab $526.25\par
+Amazon Polly (Neural)\tab $16.00 / 1M chars\tab $12.75\tab $240.00\tab $252.75\tab $1,263.75\par
+Self-Hosted Kokoro-82M / Chatterbox\tab $0.00 API fee (GPU VPS compute)\tab $12.75\tab ~$15.00\f1\endash $30.00 (GPU rental)\tab ~$28\endash $43\tab ~$90\endash $140\par
+(Note: If you re-use the same company profile across multiple topics or languages, the scrape + script portion drops to ~$2.50 per 10,000 runs.)\par
+Why This 3-API Stack Wins at Scale\par
+\par
+    Company Extraction (Jina Reader). Pulls clean Markdown from a company's /products and /services pages at $0.05 per 1M tokens (with 10M free tokens to start), stripping navigation bars and HTML bloat.\par
+    Spoken-Script Generation (Gemini 2.5 Flash-Lite Batch). Analyzes the company's offerings against your topic for $0.05/1M input and $0.20/1M output tokens (50% Batch discount), outputting clean spoken text without stage directions or markdown symbols that a TTS engine would accidentally read aloud.\par
+    High-Volume Voice Synthesis (Google Cloud TTS WaveNet). Google dropped WaveNet pricing to match Standard voices at $4.00 per 1 million characters (plus 4 million free characters every month) across 40+ languages, making it 75% cheaper than Azure Neural ($15/1M) and Amazon Polly Neural ($16/1M).\par
+        Note on OpenAI TTS: Avoid building a new high-volume pipeline on OpenAI tts-1 ($15/1M chars) or gpt-4o-mini-tts, as OpenAI scheduled all three legacy Speech API models for shutdown on January 6, 2027 in favor of the higher-priced Realtime API.\par
+        Amazon Web Services (AWS) +2\par
+\par
+3 Pipeline Rules to Prevent Wasted Audio Spend\par
+\par
+    Strip non-spoken characters before calling TTS. Instruct your script LLM via Structured Outputs (response_schema) to return a spoken_script field containing only words and basic punctuation\emdash no asterisks (**), hashtags, URLs, or [Music fades in] cues\emdash because TTS APIs charge for every character and will literally read formatting symbols aloud.\par
+    Watch SSML tag overhead. In Google Cloud TTS, Speech Synthesis Markup Language (SSML) tags like <break time="500ms"/> count toward your billed character total. Use plain punctuation (commas, periods, ellipses) for natural pacing instead of verbose XML tags.\par
+    Google Cloud +1\par
+    Go self-hosted above 50,000 voiceovers. Once you cross ~50k recordings (75M+ characters), renting a single cloud GPU (such as an RTX 4090 or L4 on RunPod or Vast.ai) running open-weights Kokoro-82M generates audio faster than real-time at a flat ~$0.30\endash $0.70/hour, cutting voiceover costs by another 70%\endash 85%.\par
+\par
+Try without personalization\f0\fs44\par
+}
+ 

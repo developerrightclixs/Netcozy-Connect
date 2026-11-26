@@ -112,3 +112,8 @@ Phase 1 implementation is prepared and locally exercised; it is not declared ful
 - [x] Supabase email OTP verification with HTTP-only cookies; code-only email template prepared in supabase/templates/confirmation.html.
 - [x] 53 tests, lint, formatting, build/TypeScript and both browser regressions passed.
 - [ ] Save the code-only Confirm signup template in Supabase, deploy updated source, and verify actual emailed code delivery/entry.
+
+## Clinical studies demo
+
+- [x] Public ClinicalTrials.gov search with study titles, registry statuses and source links.
+- [x] Available to signed-in workspace users without a paid API subscription.

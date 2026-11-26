@@ -14,6 +14,7 @@ import { Brand, NavIcon } from "./brand";
 import { WorkspaceLoader } from "./workspace-loader";
 import { ModuleWorkspace } from "./module-workspace";
 import { StudioWorkspace } from "./studio-workspace";
+import { StudyDirectory } from "./study-directory";
 const nav = [
   ["dashboard", "Overview", "◈"],
   ["onboarding", "Profile & goals", "◎"],
@@ -25,6 +26,7 @@ const nav = [
   ["marketplace", "Yachts & vehicles", ""],
   ["events", "Events & tickets", ""],
   ["li3k-studio", "LI3K Studio", ""],
+  ["studies", "Clinical studies", ""],
   ["settings", "Privacy & settings", "⚙"],
 ];
 const sidebarPreference = "netcozy-sidebar-collapsed";
@@ -291,6 +293,8 @@ export function Workspace({ section }: { section: string }) {
                 <ModuleWorkspace key={section} section={section} />
               ) : section === "li3k-studio" ? (
                 <StudioWorkspace />
+              ) : section === "studies" ? (
+                <StudyDirectory />
               ) : section === "settings" ? (
                 <Settings data={data} run={run} />
               ) : (

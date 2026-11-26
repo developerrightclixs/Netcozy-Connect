@@ -1,0 +1,1293 @@
+{\rtf1\ansi\ansicpg1252\deff0\nouicompat\deflang2057{\fonttbl{\f0\fnil\fcharset0 Calibri;}{\f1\fnil Calibri;}}
+{\colortbl ;\red0\green0\blue255;}
+{\*\generator Riched20 10.0.19041}\viewkind4\uc1 
+\pard\sa200\sl276\slmult1\qc\b\f0\fs48\lang9 Netcozy Connect BMI APIs and data\line\fs22\line\line {{\field{\*\fldinst{HYPERLINK https://share.google/aimode/CZRfTn1lTQP8vGMiA }}{\fldrslt{https://share.google/aimode/CZRfTn1lTQP8vGMiA\ul0\cf0}}}}\f0\fs22  \par
+
+\pard\sa200\sl276\slmult1 To identify and recruit U.S. participants for BMI or investigational drug clinical trials at low cost, there is no public records API containing individual patient health data or BMI due to strict federal privacy laws (HIPAA), so the most effective strategy combines free government opt-in registries, FHIR-based EHR APIs, and public demographic/health datasets for targeted outreach.\par
+\par
+1. Zero-Cost Opt-In Volunteer Registries\par
+\par
+Because individual medical records are protected, researchers rely on pre-consented volunteer registries where participants self-report health metrics like height, weight (BMI), and conditions.\par
+\f1\bullet  ResearchMatch. Funded by the NIH, this is a free, national, disease-neutral registry of over 148,000 U.S. volunteers. While it does not expose a public scraping API, investigators at participating institutions can filter de-identified profiles by demographics, location, conditions, and medications, then send IRB-approved recruitment messages directly through the portal. [1] ({{\field{\*\fldinst{HYPERLINK https://pmc.ncbi.nlm.nih.gov/articles/PMC10643912/ }}{\fldrslt{https://pmc.ncbi.nlm.nih.gov/articles/PMC10643912/\ul0\cf0}}}}\f1\fs22 ), [2] ({{\field{\*\fldinst{HYPERLINK https://casrai.org/guides/researchmatch }}{\fldrslt{https://casrai.org/guides/researchmatch\ul0\cf0}}}}\f1\fs22 )\par
+\bullet  All of Us Research Program. Managed by the NIH, this program provides a cloud-based Researcher Workbench containing physical measurements (including BMI), EHR data, and genomics from hundreds of thousands of consented U.S. participants. Access is free for registered researchers at institutions with a Data Use and Registration Agreement.\par
+\bullet  Local CTSA & Academic Registries. Many universities funded by the NIH Clinical and Translational Science Awards (CTSA) maintain local "consent-to-contact" volunteer registries (such as UCLA CTSI or UCSF) that allow low-cost cohort querying for affiliated studies. [1] ({{\field{\*\fldinst{HYPERLINK https://accelerate.ucsf.edu/sites/default/files/research-match-instructions.pdf }}{\fldrslt{https://accelerate.ucsf.edu/sites/default/files/research-match-instructions.pdf\ul0\cf0}}}}\f1\fs22 ), [2] ({{\field{\*\fldinst{HYPERLINK https://casrai.org/guides/researchmatch }}{\fldrslt{https://casrai.org/guides/researchmatch\ul0\cf0}}}}\f1\fs22 )\par
+\par
+2. Healthcare & Clinical Trial APIs\par
+\par
+If you are building recruitment software or integrating with clinical sites, these APIs streamline matching and trial discovery:\par
+\bullet  ClinicalTrials.gov API (v2). A free, open-access REST API returning JSON data on active studies, eligibility criteria, and site locations. While it lists studies rather than patients, recruitment platforms use it to build automated patient-matching funnels. [1] ({{\field{\*\fldinst{HYPERLINK https://medium.com/@unicodeveloper/5-things-you-can-build-on-clinicaltrials-gov-in-an-afternoon-2cdd98eb2148 }}{\fldrslt{https://medium.com/@unicodeveloper/5-things-you-can-build-on-clinicaltrials-gov-in-an-afternoon-2cdd98eb2148\ul0\cf0}}}}\f1\fs22 ), [2] ({{\field{\*\fldinst{HYPERLINK https://apis.io/providers/clinical-trials-gov/ }}{\fldrslt{https://apis.io/providers/clinical-trials-gov/\ul0\cf0}}}}\f1\fs22 ), [3] ({{\field{\*\fldinst{HYPERLINK https://apis.io/providers/alinea-health/ }}{\fldrslt{https://apis.io/providers/alinea-health/\ul0\cf0}}}}\f1\fs22 )\par
+\bullet  SMART on FHIR / EHR APIs (Epic App Orchard & Oracle Health). Rather than public records, health systems use HL7 FHIR APIs (specifically the Patient, Observation for BMI/LOINC code 39156-5, and ResearchStudy resources) to screen consented patients inside a clinic's EHR under a partial HIPAA Waiver or Preparatory to Research exception. [1] ({{\field{\*\fldinst{HYPERLINK https://www.wcgclinical.com/insights/answering-faqs-on-hipaa-phi-protect-participants-privacy-ensure-compliance/ }}{\fldrslt{https://www.wcgclinical.com/insights/answering-faqs-on-hipaa-phi-protect-participants-privacy-ensure-compliance/\ul0\cf0}}}}\f1\fs22 ), [2] ({{\field{\*\fldinst{HYPERLINK https://pmc.ncbi.nlm.nih.gov/articles/PMC10643912/ }}{\fldrslt{https://pmc.ncbi.nlm.nih.gov/articles/PMC10643912/\ul0\cf0}}}}\f1\fs22 )\par
+\par
+3. Using Public Records & Open Data for Low-Cost Targeting\par
+\par
+Public records (such as voter rolls, property tax records, or DMV data) do not contain BMI or medical histories, and cold-contacting individuals using scraped data often violates Institutional Review Board (IRB) ethical guidelines and federal telemarketing laws (TCPA). However, public data is widely used to lower digital ad spend:\par
+\bullet  CDC PLACES & U.S. Census Bureau API. Both offer free APIs providing ZIP-code and census-tract-level obesity prevalence, demographics, and socioeconomic indicators. You can cross-reference these high-prevalence ZIP codes with your trial sites to geo-fence low-cost social media (Meta/Reddit) or Google search ads.\par
+\bullet  Patient Advocacy & Community Partnerships. Partnering with non-profits (e.g., Obesity Action Coalition) or local community health clinics to distribute IRB-approved flyers and QR codes yields higher enrollment conversion at a fraction of the cost of commercial patient recruitment vendors.\par
+To narrow down the exact tools or compliance steps you need, let me know:\par
+\bullet  Your role (academic investigator, sponsor/CRO, or software developer building a matching tool)\par
+\bullet  Institution status (affiliated with a university/hospital IRB or recruiting independently)\par
+\bullet  Target geography (specific U.S. metro areas or nationwide remote trials)\par
+\par
+
+\pard\sa200\sl276\slmult1\qc\f0\fs48 Netcozy Connect BMI APIs and data Part2\par
+
+\pard\sa200\sl276\slmult1 {\b0\fs22{\field{\*\fldinst{HYPERLINK https://share.google/aimode/gQEyDhzO53zl3TnU4 }}{\fldrslt{https://share.google/aimode/gQEyDhzO53zl3TnU4\ul0\cf0}}}}\b0\f0\fs22  \par
+Because you are an independent developer building a commercial lead-generation funnel rather than an academic researcher, you cannot access institutional portals like ResearchMatch or EHR FHIR APIs, and public records (voter rolls, property data) will not contain BMI or medical intent, so your lowest-cost strategy is programmatic SEO/geo-targeted inbound funnels powered by free open-data APIs paired with strict compliance guardrails so clinical sites will legally buy your leads.\par
+\par
+1. Critical Compliance Rules for Commission-Based Referrals\par
+Clinical research sites and CROs operate under strict FDA, IRB, and federal anti-kickback rules. If your funnel breaks these rules, sponsors cannot accept your leads:\par
+\f1\bullet  No "Finder's Fees" Per Enrolled Patient: Under FDA and HHS OIG guidance, paying commissions strictly contingent on a patient enrolling or completing a trial risks violating federal Anti-Kickback Statutes (for trials involving government-reimbursed care) and IRB ethical rules against undue inducement. Structure contracts as flat marketing fees, Cost-Per-Click (CPC), or Cost-Per-Qualified-Lead (CPL) for pre-screened referrals, regardless of whether they pass the clinic's medical screening.\par
+\bullet  IRB Approval of Your Funnel: Every landing page, pre-screener question, ad copy, and SMS template you use must be approved by the trial's Institutional Review Board (IRB) before you drive traffic to it.\par
+\bullet  TCPA & HIPAA Authorization: Because you are not a HIPAA-covered entity, you must capture explicit, timestamped HIPAA Authorization and TCPA express written consent on your web form before transmitting a user's name, contact info, and self-reported BMI to a trial site.\par
+\par
+2. Low-Cost APIs & Public Data Stack for Independent Lead Gen\par
+\par
+Since you cannot scrape individual medical records, use free government APIs to automate your landing pages, match users to nearby clinics, and lower customer acquisition costs (CAC):\par
+\par
+API / Data Source Cost How to Use It in Your Funnel\par
+ClinicalTrials.gov API v2 Free Pull active RECRUITING trials (e.g., condition=Obesity or BMI), extract inclusion/exclusion criteria, and map exact site facility ZIP codes to match inbound leads automatically.\par
+CDC PLACES API (Socrata) Free Query obesity prevalence (OBESITY measure) down to the ZIP code (ZCTA) and census tract level. Use this to allocate ad spend strictly to high-prevalence neighborhoods within a 15-mile radius of a trial site.\par
+U.S. Census Bureau API Free Pull age, income, and language demographics per ZIP code to tailor landing page copy (e.g., Spanish-language funnels in high-Hispanic metro tracts) and filter out low-converting geos.\par
+CMS Open Payments API Free Public database of industry payments to physicians. Query investigators running metabolic/obesity trials in target metros to build a B2B outbound list of Principal Investigators (PIs) and research sites to pitch your lead-gen service to.\par
+\par
+\par
+3. Execution Playbooks: Metro Areas vs. Nationwide Remote Trials\par
+\par
+\par
+A. U.S. Metro Areas (In-Person Investigational Drug / BMI Trials)\par
+\par
+In-person metabolic and GLP-1/investigational drug trials require frequent clinic visits, making hyper-local proximity the #1 conversion factor.\par
+\bullet  Programmatic Local Landing Pages: Use the ClinicalTrials.gov API + Census data to auto-generate city- and neighborhood-specific pre-screening pages (e.g., "Paid Metabolic & Weight Management Study in [Metro/Neighborhood] \endash  Check Eligibility in 60 Seconds").\par
+\bullet  Micro-Geo Ad Arbitrage: Cross-reference trial site coordinates with CDC PLACES top-decile obesity ZIP codes. Run low-budget Meta (Facebook/Instagram) Lead Ads or Google Search ads targeting only those specific ZIP codes, highlighting trial stipends/compensation (if IRB-approved) and free health screenings.\par
+\bullet  Interactive BMI Pre-Screener: Build a lightweight calculator widget that computes BMI on the client side (weight_lb / height_in\f0\'b2 * 703), checks basic comorbidities (e.g., pre-diabetes, hypertension), and routes qualified leads via webhook/API directly into the clinical site's CTMS (Clinical Trial Management System) or CRM.\par
+\par
+B. Nationwide Remote / Decentralized Clinical Trials (DCTs)\par
+\par
+Decentralized trials ship investigational drugs or digital therapeutics directly to participants' homes and use telehealth/wearables, removing geographic bottlenecks.\par
+\f1\bullet  High-Intent Reddit & Community Scraping (Intent Signals): Public records won't show who wants a trial, but public forums do. Use the Reddit API or search indexing to monitor subreddits (e.g., r/clinicaltrials, r/Zepbound, r/Semaglutide, r/loseit) for users posting about insurance denials, medication shortages, or cost barriers. Provide helpful educational content or run targeted Reddit ads to those communities.\par
+\bullet  National SEO Content Funnels: Because you aren't restricted to one city, target high-volume, low-CPC long-tail keywords via programmatic content (e.g., "Clinical trials for BMI over 30 without insurance", "Paid at-home weight loss research studies 2026").\par
+\bullet  Automated SMS Drip & Telehealth Handoff: Nationwide DCTs suffer from high drop-off between web form submission and e-consent. Integrate Twilio (with A2P 10DLC registration) to immediately text pre-screened leads a calendar link to book their remote screening call while intent is peak.\par
+To help you architect the technical pipeline or B2B outreach, let me know:\par
+\bullet  Your primary focus (building the consumer lead-gen funnel first, or scraping/finding clinical sites to partner with)\par
+\bullet  Preferred tech stack (e.g., Node/Python backend, n8n/Make automation, or static programmatic SEO pages)\par
+SponsoredMore to Consider\par
+PatientPoint and StackAdapt are related sites with more details.\par
+PatientPoint\par
+Patient Engagement from PatientPoint - 98% Patient Opt-In Rate\par
+Reach exact patients by targeting through clinical & demographic criteria.\par
+StackAdapt\par
+Run Targeted Health Ads - Launch Your Health Campaign\par
+Engage healthcare professionals with compliant, data-driven marketing strategies.\b\f0\fs48\par
+
+\pard\sa200\sl276\slmult1\qc\f1\fs22\par
+\f0\fs48 Netcozy Connect BMI APIs and data Part3\par
+
+\pard\sa200\sl276\slmult1 {\b0\fs22{\field{\*\fldinst{HYPERLINK https://share.google/aimode/Gtj98WaI3AJkaJ3WW }}{\fldrslt{https://share.google/aimode/Gtj98WaI3AJkaJ3WW\ul0\cf0}}}}\b0\f0\fs22  \par
+To maximize volume at the lowest cost, use an automated Python ingestion pipeline feeding a Next.js programmatic SEO frontend and an n8n webhook router, which lets you simultaneously scrape active clinical trials to pitch B2B research sites and capture high-intent inbound leads with near-zero marginal infrastructure costs.\par
+\par
+1. Recommended Low-Cost, High-Scale Tech Stack\par
+\par
+This stack avoids expensive SaaS retainers, handles massive programmatic page generation, and keeps per-lead infrastructure costs under a few pennies:\par
+\f1\bullet  Data Ingestion & B2B Scraping (Python + GitHub Actions): Run scheduled Python scripts on free GitHub Actions cron jobs to query ClinicalTrials.gov, CDC PLACES, and CMS Open Payments APIs, outputting clean JSON/SQLite datasets.\par
+\bullet  Database & Auth (Supabase Free/Pro Tier): PostgreSQL with PostGIS extensions for instant radius queries (e.g., matching a user's ZIP code to trials within 25 miles) and row-level security for storing consent timestamps.\par
+\bullet  Programmatic Frontend (Next.js on Vercel): Static Site Generation (SSG) / Incremental Static Regeneration (ISR) to auto-publish thousands of fast, SEO-indexed local and condition-specific landing pages with an embedded client-side BMI pre-screener.\par
+\bullet  Lead Routing & Follow-Up (Self-Hosted n8n + Twilio): Use n8n on a $5/month VPS to route pre-screened leads via webhook to clinical sites' CRMs/CTMS platforms and trigger instant SMS booking reminders.\par
+\par
+2. B2B Pipeline: Automated Site Discovery & Outreach\par
+\par
+Before driving traffic, you need paying research sites or CROs contracted on a Cost-Per-Qualified-Lead (CPL) or flat marketing retainer.\par
+\par
+Example A: Metro-Area Site Prospecting Script\par
+\par
+Independent research sites (SMOs) in major metros like Los Angeles, Houston, or Miami constantly struggle to hit enrollment quotas for Phase 2/3 metabolic and GLP-1 trials.\par
+\bullet  API Query: Hit https://clinicaltrials.gov (example anchored on Los Angeles).\par
+\bullet  Target Filtering: Parse protocolSection.contactsLocationsModule.locations to filter out slow-moving academic hospitals and isolate private/independent research clinics (look for facility names containing "Clinical Research", "Trials", or "Medical Group") that list a direct site coordinator email or phone number.\par
+\bullet  Cross-Reference & Pitch: Enrich the Principal Investigator's name via the CMS Open Payments API to confirm they actively run industry-sponsored metabolic studies, then send a cold email offering pre-screened, BMI-verified local leads on a no-retainer CPL trial basis.\par
+\par
+Example B: Nationwide Decentralized Trial (DCT) Prospecting\par
+\par
+Sponsors running fully remote trials need massive top-of-funnel volume across all 50 states.\par
+\bullet  API Query: Query ClinicalTrials.gov v2 for RECRUITING interventional drug/device studies containing keywords like "decentralized", "remote", "telehealth", or "home delivery" alongside "BMI" or "weight".\par
+\bullet  Target Filtering: Extract the central recruitment contact (centralContacts) or sponsor/CRO recruitment vendor listed on the protocol, and pitch a nationwide programmatic SEO + social arbitrage feed.\par
+\par
+3. B2C Pipeline: Low-Cost Participant Acquisition Examples\par
+\par
+\par
+Example A: Metro-Area "Micro-Geo Arbitrage" Funnel\par
+\par
+Instead of paying $15\endash $40 per click on broad national weight-loss keywords, combine programmatic local SEO with hyper-targeted paid ads.\par
+1. Programmatic Local Pages: Generate pages like /trials/los-angeles-ca/bmi-metabolic-study populated dynamically with real nearby clinic neighborhoods, estimated study compensation ranges (once IRB-approved), and an interactive BMI + Comorbidity Pre-Screener.\par
+2. CDC PLACES Ad Targeting: Query the CDC PLACES API for ZIP codes within 15 miles of your contracted clinic where adult obesity prevalence exceeds 35%.\par
+3. Low-Cost Meta Lead Ads: Run Instagram/Facebook Instant Forms strictly in those high-prevalence ZIP codes using clear, IRB-approved hooks (e.g., "Adults in [Neighborhood] with a BMI of 30+ may qualify for a local investigational metabolic study\emdash no insurance required").\par
+\par
+Example B: Nationwide Remote "High-Intent Intent-Capture" Funnel\par
+\par
+For nationwide decentralized trials, organic search and community intent capture yield the lowest Customer Acquisition Cost (CAC).\par
+1. Long-Tail Programmatic SEO: Auto-generate comparison and eligibility guides targeting uninsured or cost-blocked patients (e.g., "Investigational GLP-1 & Oral Weight Loss Trials Open Nationwide [2026]", "Paid At-Home Clinical Trials for BMI 27+ with Hypertension").\par
+2. Automated Community Monitoring (Python + PRAW/Reddit API): Run a lightweight Python listener scanning public subreddits (r/clinicaltrials, r/Semaglutide, r/WegovyWeightLoss, r/Zepbound) for keywords like "insurance denied", "can't afford", or "clinical trial". Rather than spamming links (which gets accounts banned), reply with genuinely helpful educational breakdowns of how to search ClinicalTrials.gov and link to your free, neutral BMI trial-matching tool.\par
+3. Instant Qualification & SMS Handoff: When a user completes the 4-step screener (Height/Weight \\(\\rightarrow \\) BMI calculation \\(\\rightarrow \\) Medication/Condition check \\(\\rightarrow \\) ZIP code + HIPAA/TCPA consent checkbox), n8n immediately fires a webhook to the sponsor's intake API and texts the user a direct scheduling link.\par
+If you'd like to start building this out, I can provide:\par
+\bullet  A Python starter script to pull active BMI/investigational drug trials and site contacts from the ClinicalTrials.gov v2 API\par
+\bullet  The database schema and compliance consent copy for your pre-screener landing page\par
+\bullet  A cold outreach email template tailored to private research clinics\par
+Let me know which piece you want to tackle first.\par
+SponsoredData Management Tools for Healthcare Pipelines\par
+Tamr provides AI-powered master data management software to automatically match, validate, and deduplicate customer and provider datasets.\par
+Tamr\par
+Tamr - Reduce Manual Work By >90%\par
+Match, Validate and Process Your Raw Data With Tamr To Delivery Actionable Insights.\par
+AI can make mistakes, so double-check responses. Conversations aren't shared with advertisers, and they don't control AI responses.\par
+\par
+
+\pard\sa200\sl276\slmult1\qc\b\f0\fs48 Netcozy Connect BMI APIs and data Part4\par
+
+\pard\sa200\sl276\slmult1 {\b0\fs22{\field{\*\fldinst{HYPERLINK https://share.google/aimode/oF5lNaC8gOlLYofDK }}{\fldrslt{https://share.google/aimode/oF5lNaC8gOlLYofDK\ul0\cf0}}}}\b0\f0\fs22  \par
+\par
+Here is the complete starter kit covering automated B2B site discovery, compliant database & consent architecture, and ready-to-send B2B outreach copy.\par
+\par
+1. Python Starter Script: ClinicalTrials.gov v2 API Scraper\par
+\par
+This script queries the official ClinicalTrials.gov REST API v2 for actively recruiting interventional drug trials targeting obesity/BMI within a target metro radius (configured below for Los Angeles, CA) or nationwide, filtering for private research clinics and extracting site coordinator contact details.\par
+python\par
+import requests\par
+import csv\par
+import time\par
+\par
+BASE_URL = "https://clinicaltrials.gov"\par
+\par
+def fetch_bmi_trials(lat=34.0522, lon=-118.2437, radius="50mi", max_pages=3):\par
+    params = \{\par
+        "query.cond": "Obesity OR Overweight OR BMI",\par
+        "query.intr": "Drug",\par
+        "filter.overallStatus": "RECRUITING",\par
+        "filter.geo": f"distance(\{lat\},\{lon\},\{radius\})", # Remove this line for nationwide remote trials\par
+        "pageSize": 50,\par
+        "format": "json"\par
+    \}\par
+    \par
+    extracted_sites = []\par
+    next_page_token = None\par
+\par
+    for _ in range(max_pages):\par
+        if next_page_token:\par
+            params["pageToken"] = next_page_token\par
+            \par
+        response = requests.get(BASE_URL, params=params)\par
+        response.raise_for_status()\par
+        data = response.json()\par
+        \par
+        for study in data.get("studies", []):\par
+            protocol = study.get("protocolSection", \{\})\par
+            nct_id = protocol.get("identificationModule", \{\}).get("nctId", "")\par
+            title = protocol.get("identificationModule", \{\}).get("briefTitle", "")\par
+            sponsor = protocol.get("sponsorCollaboratorsModule", \{\}).get("leadSponsor", \{\}).get("name", "")\par
+            \par
+            # Extract central contacts (useful for nationwide/decentralized trials)\par
+            central_contacts = protocol.get("contactsLocationsModule", \{\}).get("centralContacts", [])\par
+            central_email = central_contacts[0].get("email", "") if central_contacts else ""\par
+            \par
+            # Extract local facility contacts\par
+            locations = protocol.get("contactsLocationsModule", \{\}).get("locations", [])\par
+            for loc in locations:\par
+                facility = loc.get("facility", "")\par
+                city = loc.get("city", "")\par
+                state = loc.get("state", "")\par
+                zip_code = loc.get("zip", "")\par
+                \par
+                # Filter out slow-moving universities to prioritize private research clinics\par
+                if any(word in facility.lower() for word in ["university", "college", "hospital", "va medical"]):\par
+                    continue\par
+                    \par
+                contacts = loc.get("contacts", [])\par
+                contact_name = contacts[0].get("name", "") if contacts else ""\par
+                contact_email = contacts[0].get("email", central_email) if contacts else central_email\par
+                contact_phone = contacts[0].get("phone", "") if contacts else ""\par
+                \par
+                if contact_email or contact_phone:\par
+                    extracted_sites.append(\{\par
+                        "nct_id": nct_id,\par
+                        "sponsor": sponsor,\par
+                        "study_title": title,\par
+                        "facility": facility,\par
+                        "city": city,\par
+                        "state": state,\par
+                        "zip": zip_code,\par
+                        "contact_name": contact_name,\par
+                        "contact_email": contact_email,\par
+                        "contact_phone": contact_phone\par
+                    \})\par
+                    \par
+        next_page_token = data.get("nextPageToken")\par
+        if not next_page_token:\par
+            break\par
+        time.sleep(0.5)\par
+\par
+    return extracted_sites\par
+\par
+if __name__ == "__main__":\par
+    leads = fetch_bmi_trials()\par
+    with open("b2b_research_sites.csv", "w", newline="", encoding="utf-8") as f:\par
+        if leads:\par
+            writer = csv.DictWriter(f, fieldnames=leads[0].keys())\par
+            writer.writeheader()\par
+            writer.writerows(leads)\par
+    print(f"Saved \{len(leads)\} private research site leads to b2b_research_sites.csv")\par
+Use code with caution.\par
+\par
+2. PostgreSQL (Supabase) Schema & Compliance Copy\par
+\par
+Because clinical trial sites cannot legally accept leads without auditable proof of authorization, your database must log exact timestamps, IP addresses, and consent text versions alongside pre-screener data.\par
+\par
+PostgreSQL Table Schema\par
+\par
+sql\par
+CREATE EXTENSION IF NOT EXISTS postgis;\par
+\par
+CREATE TABLE participant_leads (\par
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\par
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),\par
+    \par
+    -- Contact & Location\par
+    first_name TEXT NOT NULL,\par
+    last_name TEXT NOT NULL,\par
+    email TEXT NOT NULL,\par
+    phone TEXT NOT NULL,\par
+    zip_code VARCHAR(10) NOT NULL,\par
+    location GEOGRAPHY(Point, 4326),\par
+    \par
+    -- Self-Reported Clinical Pre-Screen\par
+    height_inches NUMERIC(4,1) NOT NULL,\par
+    weight_lbs NUMERIC(5,1) NOT NULL,\par
+    calculated_bmi NUMERIC(4,1) GENERATED ALWAYS AS (ROUND((weight_lbs / (height_inches * height_inches)) * 703, 1)) STORED,\par
+    current_glp1_use BOOLEAN DEFAULT FALSE,\par
+    comorbidities TEXT[], -- e.g., \{'hypertension', 'prediabetes'\}\par
+    \par
+    -- Compliance Audit Trail (Mandatory for Site Handoff)\par
+    hipaa_consent_accepted BOOLEAN NOT NULL CHECK (hipaa_consent_accepted = TRUE),\par
+    tcpa_consent_accepted BOOLEAN NOT NULL CHECK (tcpa_consent_accepted = TRUE),\par
+    consent_version VARCHAR(20) NOT NULL, -- e.g., 'v1.0_2026'\par
+    user_ip_address INET NOT NULL,\par
+    user_agent TEXT,\par
+    \par
+    -- Routing Status\par
+    matched_nct_id VARCHAR(20),\par
+    routed_to_site_id UUID,\par
+    lead_status VARCHAR(30) DEFAULT 'new' -- 'new', 'delivered', 'rejected_duplicate'\par
+);\par
+\par
+CREATE INDEX idx_leads_zip ON participant_leads(zip_code);\par
+CREATE INDEX idx_leads_bmi ON participant_leads(calculated_bmi);\par
+Use code with caution.\par
+\par
+Pre-Screener Consent Checkbox Copy (Must Be Unchecked by Default)\par
+\par
+Place this directly above your submit button and store the exact string version in consent_version:\par
+[ ] HIPAA & Privacy Authorization (Required): By checking this box and clicking "Check Eligibility," I authorize [Your Brand Name] to collect my self-reported health information (including height, weight, BMI, and medical history) and share it with participating clinical research sites, sponsors, and study coordinators so they may contact me regarding clinical trial eligibility. I understand that [Your Brand Name] is not a healthcare provider, that my information once disclosed may no longer be protected by federal HIPAA privacy rules, and that I may revoke this authorization at any time by emailing [privacy@yourdomain.com].\par
+[ ] Automated Call & SMS Consent (Required): I agree to receive calls, prerecorded messages, and text messages (SMS/MMS) from [Your Brand Name] and matched clinical research sites at the phone number provided above\f1\emdash including via automated dialing systems\emdash regarding clinical research opportunities. Consent is not a condition of medical care. Message and data rates may apply. Reply STOP to opt out.\par
+\par
+3. B2B Cold Outreach Email Template\par
+\par
+Clinical research sites ignore generic marketing agencies. Lead with specific active trials they are currently struggling to fill (pulled from your Python script) and offer a zero-retainer Cost-Per-Qualified-Lead (CPL) pilot to remove risk.\par
+Subject: Pre-screened BMI 30+ referrals for [Study NCT ID / Sponsor Name] in [City]\par
+Hi [Contact First Name],\par
+I saw on ClinicalTrials.gov that [Facility Name] is actively recruiting for the [Sponsor Name] metabolic/weight management study ([NCT ID]) in [City].\par
+I run a programmatic patient-matching platform that connects local adults with a verified BMI of 30+ (and specific comorbidities like pre-diabetes or hypertension) directly with nearby research sites. Rather than broad, unqualified social media clicks, every referral we deliver passes a multi-step pre-screener matching your inclusion/exclusion criteria and includes timestamped HIPAA and TCPA authorization.\par
+Because we generate traffic through targeted local health data and organic search, we don't charge agency retainers. We work strictly on a flat Cost-Per-Qualified-Lead (CPL) basis for referrals that meet your protocol's pre-screen criteria\emdash and we can submit our landing page copy to your team immediately if IRB review is required.\par
+Are you open to taking on 10\endash 15 pre-screened local referrals on a pilot basis over the next two weeks to test our show-up rate?\par
+Best,\par
+[Your Name]\par
+[Your Title] | [Your Website]\par
+[Phone Number]\par
+(Note: Once a site replies with interest, ask for their IRB-approved recruitment guidelines and exact inclusion/exclusion checklist before turning on live traffic to their clinic.)\par
+If you want to keep building out the stack, I can provide:\par
+\bullet  A Next.js + Tailwind BMI pre-screener component with built-in validation and webhook submission\par
+\bullet  A Python script to cross-reference CDC PLACES obesity ZIP codes with your trial locations for ad targeting\par
+\bullet  An n8n workflow JSON to handle instant Twilio SMS follow-ups and CRM delivery\par
+
+\pard\sa200\sl276\slmult1\qc\b\f0\fs48 Netcozy Connect BMI APIs and data Part5\par
+
+\pard\sa200\sl276\slmult1 {\b0\fs22{\field{\*\fldinst{HYPERLINK https://share.google/aimode/0oAyB2fXYAXepncMU }}{\fldrslt{https://share.google/aimode/0oAyB2fXYAXepncMU\ul0\cf0}}}}\b0\f0\fs22  \par
+\par
+Here is the complete Next.js + Tailwind multi-therapeutic pre-screener component and the Python CRO & CDC PLACES targeting pipeline, expanded to cover major CROs (Fortrea, ICON, Parexel, PPD/Thermo Fisher, IQVIA, Syneos) and broad investigational drug/healthy volunteer studies nationwide alongside metabolic/BMI trials.\par
+\par
+1. Next.js + Tailwind Multi-Study Pre-Screener Component\par
+\par
+This component handles both healthy volunteer Phase 1 investigational drug studies (like those run by Fortrea, ICON, and Parexel) and condition-specific/BMI trials. It dynamically adjusts screening questions based on the user's selected study track, calculates BMI automatically when needed, captures mandatory compliance consent, and posts directly to your n8n webhook.\par
+tsx\par
+"use client";\par
+\par
+import React, \{ useState \} from "react";\par
+\par
+type StudyCategory = "healthy_volunteer" | "metabolic_bmi" | "chronic_condition";\par
+\par
+export default function ClinicalTrialScreener(\{\par
+  nctId = "NATIONWIDE_POOL",\par
+  defaultCategory = "healthy_volunteer",\par
+  webhookUrl = "/api/submit-lead",\par
+\}: \{\par
+  nctId?: string;\par
+  defaultCategory?: StudyCategory;\par
+  webhookUrl?: string;\par
+\}) \{\par
+  const [category, setCategory] = useState<StudyCategory>(defaultCategory);\par
+  const [formData, setFormData] = useState(\{\par
+    firstName: "",\par
+    lastName: "",\par
+    email: "",\par
+    phone: "",\par
+    zipCode: "",\par
+    age: "",\par
+    heightFeet: "5",\par
+    heightInches: "8",\par
+    weightLbs: "",\par
+    nicotineFree: "yes",\par
+    overnightStayOk: "yes",\par
+    primaryCondition: "",\par
+    hipaaConsent: false,\par
+    tcpaConsent: false,\par
+  \});\par
+\par
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");\par
+\par
+  // Calculate BMI dynamically\par
+  const totalInches = Number(formData.heightFeet) * 12 + Number(formData.heightInches);\par
+  const weight = Number(formData.weightLbs);\par
+  const bmi =\par
+    totalInches > 0 && weight > 0\par
+      ? Number(((weight / (totalInches * totalInches)) * 703).toFixed(1))\par
+      : null;\par
+\par
+  const handleSubmit = async (e: React.FormEvent) => \{\par
+    e.preventDefault();\par
+    if (!formData.hipaaConsent || !formData.tcpaConsent) return;\par
+\par
+    setStatus("submitting");\par
+    try \{\par
+      const res = await fetch(webhookUrl, \{\par
+        method: "POST",\par
+        headers: \{ "Content-Type": "application/json" \},\par
+        body: JSON.stringify(\{\par
+          ...formData,\par
+          category,\par
+          calculated_bmi: bmi,\par
+          matched_nct_id: nctId,\par
+          consent_version: "v2.0_multi_therapeutic_2026",\par
+          submitted_at: new Date().toISOString(),\par
+        \}),\par
+      \});\par
+      if (!res.ok) throw new Error("Submission failed");\par
+      setStatus("success");\par
+    \} catch \{\par
+      setStatus("error");\par
+    \}\par
+  \};\par
+\par
+  if (status === "success") \{\par
+    return (\par
+      <div className="max-w-xl mx-auto p-6 bg-emerald-50 border border-emerald-200 rounded-xl text-center">\par
+        <h3 className="text-xl font-bold text-emerald-900">Pre-Screen Complete</h3>\par
+        <p className="text-emerald-800 mt-2 text-sm">\par
+          We matched your profile with active investigational drug trials in your area. Check your\par
+          phone for an SMS link to schedule your screening call.\par
+        </p>\par
+      </div>\par
+    );\par
+  \}\par
+\par
+  return (\par
+    <form\par
+      onSubmit=\{handleSubmit\}\par
+      className="max-w-xl mx-auto p-6 bg-white shadow-md rounded-xl border border-slate-200 space-y-5"\par
+    >\par
+      <div>\par
+        <h2 className="text-2xl font-bold text-slate-900">Check Clinical Trial Eligibility</h2>\par
+        <p className="text-sm text-slate-600 mt-1">\par
+          Select the type of investigational drug study you are interested in:\par
+        </p>\par
+      </div>\par
+\par
+      \{/* Study Track Selector */\}\par
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">\par
+        \{[\par
+          \{ id: "healthy_volunteer", label: "Paid Healthy Volunteer (Phase 1)" \},\par
+          \{ id: "metabolic_bmi", label: "Weight / Metabolic (BMI)" \},\par
+          \{ id: "chronic_condition", label: "Specific Health Condition" \},\par
+        ].map((tab) => (\par
+          <button\par
+            type="button"\par
+            key=\{tab.id\}\par
+            onClick=\{() => setCategory(tab.id as StudyCategory)\}\par
+            className=\{`p-3 text-xs font-semibold rounded-lg border text-left transition $\{\par
+              category === tab.id\par
+                ? "bg-blue-600 text-white border-blue-600"\par
+                : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"\par
+            \}`\}\par
+          >\par
+            \{tab.label\}\par
+          </button>\par
+        ))\}\par
+      </div>\par
+\par
+      \{/* Universal Eligibility Fields */\}\par
+      <div className="grid grid-cols-2 gap-4">\par
+        <div>\par
+          <label className="block text-xs font-medium text-slate-700">Age</label>\par
+          <input\par
+            type="number"\par
+            required\par
+            min=\{18\}\par
+            max=\{85\}\par
+            value=\{formData.age\}\par
+            onChange=\{(e) => setFormData(\{ ...formData, age: e.target.value \})\}\par
+            className="mt-1 w-full rounded-md border border-slate-300 p-2 text-sm"\par
+            placeholder="e.g., 32"\par
+          />\par
+        </div>\par
+        <div>\par
+          <label className="block text-xs font-medium text-slate-700">ZIP Code</label>\par
+          <input\par
+            type="text"\par
+            required\par
+            pattern="[0-9]\{5\}"\par
+            value=\{formData.zipCode\}\par
+            onChange=\{(e) => setFormData(\{ ...formData, zipCode: e.target.value \})\}\par
+            className="mt-1 w-full rounded-md border border-slate-300 p-2 text-sm"\par
+            placeholder="e.g., 90012"\par
+          />\par
+        </div>\par
+      </div>\par
+\par
+      \{/* BMI Fields (Required for both Healthy Phase 1 & Metabolic Studies) */\}\par
+      <div className="grid grid-cols-3 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200">\par
+        <div>\par
+          <label className="block text-xs font-medium text-slate-700">Height (Ft)</label>\par
+          <select\par
+            value=\{formData.heightFeet\}\par
+            onChange=\{(e) => setFormData(\{ ...formData, heightFeet: e.target.value \})\}\par
+            className="mt-1 w-full rounded-md border border-slate-300 p-2 text-sm bg-white"\par
+          >\par
+            \{[4, 5, 6, 7].map((ft) => (\par
+              <option key=\{ft\} value=\{ft\}>\par
+                \{ft\} ft\par
+              </option>\par
+            ))\}\par
+          </select>\par
+        </div>\par
+        <div>\par
+          <label className="block text-xs font-medium text-slate-700">Height (In)</label>\par
+          <select\par
+            value=\{formData.heightInches\}\par
+            onChange=\{(e) => setFormData(\{ ...formData, heightInches: e.target.value \})\}\par
+            className="mt-1 w-full rounded-md border border-slate-300 p-2 text-sm bg-white"\par
+          >\par
+            \{Array.from(\{ length: 12 \}, (_, i) => (\par
+              <option key=\{i\} value=\{i\}>\par
+                \{i\} in\par
+              </option>\par
+            ))\}\par
+          </select>\par
+        </div>\par
+        <div>\par
+          <label className="block text-xs font-medium text-slate-700">Weight (lbs)</label>\par
+          <input\par
+            type="number"\par
+            required\par
+            min=\{80\}\par
+            max=\{600\}\par
+            value=\{formData.weightLbs\}\par
+            onChange=\{(e) => setFormData(\{ ...formData, weightLbs: e.target.value \})\}\par
+            className="mt-1 w-full rounded-md border border-slate-300 p-2 text-sm bg-white"\par
+            placeholder="185"\par
+          />\par
+        </div>\par
+        \{bmi && (\par
+          <div className="col-span-3 text-xs text-slate-600">\par
+            Estimated BMI: <span className="font-bold text-slate-900">\{bmi\}</span> (Phase 1 healthy\par
+            trials typically require 18.0\f1\endash 32.0; metabolic trials typically require 27.0+)\par
+          </div>\par
+        )\}\par
+      </div>\par
+\par
+      \{/* Conditional Questions by Study Track */\}\par
+      \{category === "healthy_volunteer" && (\par
+        <div className="grid grid-cols-2 gap-4">\par
+          <div>\par
+            <label className="block text-xs font-medium text-slate-700">\par
+              Nicotine / Tobacco Free?\par
+            </label>\par
+            <select\par
+              value=\{formData.nicotineFree\}\par
+              onChange=\{(e) => setFormData(\{ ...formData, nicotineFree: e.target.value \})\}\par
+              className="mt-1 w-full rounded-md border border-slate-300 p-2 text-sm"\par
+            >\par
+              <option value="yes">Yes (Non-smoker)</option>\par
+              <option value="no">No (Use nicotine/vape)</option>\par
+            </select>\par
+          </div>\par
+          <div>\par
+            <label className="block text-xs font-medium text-slate-700">\par
+              Open to Inpatient Stay?\par
+            </label>\par
+            <select\par
+              value=\{formData.overnightStayOk\}\par
+              onChange=\{(e) => setFormData(\{ ...formData, overnightStayOk: e.target.value \})\}\par
+              className="mt-1 w-full rounded-md border border-slate-300 p-2 text-sm"\par
+            >\par
+              <option value="yes">Yes (Paid overnight visits)</option>\par
+              <option value="outpatient_only">Outpatient / Remote only</option>\par
+            </select>\par
+          </div>\par
+        </div>\par
+      )\}\par
+\par
+      \{category === "chronic_condition" && (\par
+        <div>\par
+          <label className="block text-xs font-medium text-slate-700">\par
+            Primary Diagnosed Condition\par
+          </label>\par
+          <input\par
+            type="text"\par
+            required\par
+            value=\{formData.primaryCondition\}\par
+            onChange=\{(e) => setFormData(\{ ...formData, primaryCondition: e.target.value \})\}\par
+            className="mt-1 w-full rounded-md border border-slate-300 p-2 text-sm"\par
+            placeholder="e.g., Type 2 Diabetes, Asthma, Migraine, Eczema"\par
+          />\par
+        </div>\par
+      )\}\par
+\par
+      \{/* Contact Info */\}\par
+      <div className="grid grid-cols-2 gap-4">\par
+        <input\par
+          type="text"\par
+          required\par
+          placeholder="First Name"\par
+          value=\{formData.firstName\}\par
+          onChange=\{(e) => setFormData(\{ ...formData, firstName: e.target.value \})\}\par
+          className="rounded-md border border-slate-300 p-2 text-sm"\par
+        />\par
+        <input\par
+          type="text"\par
+          required\par
+          placeholder="Last Name"\par
+          value=\{formData.lastName\}\par
+          onChange=\{(e) => setFormData(\{ ...formData, lastName: e.target.value \})\}\par
+          className="rounded-md border border-slate-300 p-2 text-sm"\par
+        />\par
+        <input\par
+          type="email"\par
+          required\par
+          placeholder="Email Address"\par
+          value=\{formData.email\}\par
+          onChange=\{(e) => setFormData(\{ ...formData, email: e.target.value \})\}\par
+          className="rounded-md border border-slate-300 p-2 text-sm"\par
+        />\par
+        <input\par
+          type="tel"\par
+          required\par
+          placeholder="Mobile Phone (for SMS link)"\par
+          value=\{formData.phone\}\par
+          onChange=\{(e) => setFormData(\{ ...formData, phone: e.target.value \})\}\par
+          className="rounded-md border border-slate-300 p-2 text-sm"\par
+        />\par
+      </div>\par
+\par
+Use code with caution.\par
+\{/* Mandatory Unchecked HIPAA & TCPA Checkboxes */\}\par
+<button\par
+type="submit"\par
+disabled=\{status === "submitting"\}\par
+className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-sm transition"\par
+>\par
+\{status === "submitting" ? "Matching Studies..." : "See Matching Paid Studies"\}\par
+\par
+\par
+);\par
+\}\par
+\par
+---\par
+\par
+### 2. Python Pipeline: Major CROs (Fortrea, ICON, Parexel) + CDC PLACES Geo-Targeting\par
+Major CROs like **Fortrea** (formerly Labcorp Drug Development), **ICON**, **Parexel**, **IQVIA**, and **PPD** operate massive Phase 1 clinical pharmacology units (CPUs) in specific U.S. hubs (e.g., Dallas, Madison, Daytona Beach, Baltimore, Salt Lake City, Los Angeles, Miami) as well as nationwide decentralized trials.\par
+\par
+This Python script does two things:\par
+1. Queries **ClinicalTrials.gov v2** specifically for **Phase 1 Healthy Volunteer** and **Investigational Drug** studies managed by major CROs across the U.S.\par
+2. Pulls **CDC PLACES API** ZCTA (ZIP-code) health prevalence data (obesity, diabetes, hypertension, asthma) so you can geo-fence low-cost ads around those exact CRO units and metro sites.\par
+\par
+```python\par
+import requests\par
+import csv\par
+\par
+CT_GOV_URL = "https://clinicaltrials.gov/api/v2/studies"\par
+CDC_PLACES_URL = "https://data.cdc.gov/resource/qnzd-25i4.json" # CDC PLACES ZCTA dataset\par
+\par
+TARGET_CROS = ["Fortrea", "ICON", "Parexel", "IQVIA", "PPD", "Syneos", "Altasciences", "Celerion"]\par
+\par
+def fetch_cro_investigational_trials():\par
+    """Finds active Phase 1-3 investigational drug trials run by major CROs nationwide."""\par
+    cro_query = " OR ".join(TARGET_CROS)\par
+    params = \{\par
+        "query.term": f"(\{cro_query\}) AND (Healthy OR Investigational OR Pharmacokinetics OR Obesity)",\par
+        "query.intr": "Drug",\par
+        "filter.overallStatus": "RECRUITING",\par
+        "pageSize": 100,\par
+        "format": "json"\par
+    \}\par
+    \par
+    resp = requests.get(CT_GOV_URL, params=params)\par
+    resp.raise_for_status()\par
+    studies = resp.json().get("studies", [])\par
+    \par
+    cro_leads = []\par
+    for s in studies:\par
+        proto = s.get("protocolSection", \{\})\par
+        nct_id = proto.get("identificationModule", \{\}).get("nctId", "")\par
+        title = proto.get("identificationModule", \{\}).get("briefTitle", "")\par
+        phases = ", ".join(proto.get("designModule", \{\}).get("phases", []))\par
+        healthy_vol = proto.get("eligibilityModule", \{\}).get("healthyVolunteers", False)\par
+        \par
+        # Capture central CRO recruitment contacts\par
+        central = proto.get("contactsLocationsModule", \{\}).get("centralContacts", [])\par
+        c_name = central.get("name", "") if central else ""\par
+        c_email = central.get("email", "") if central else ""\par
+        c_phone = central.get("phone", "") if central else ""\par
+        \par
+        locations = proto.get("contactsLocationsModule", \{\}).get("locations", [])\par
+        us_cities = list(\{\par
+            f"\{loc.get('city')\}, \{loc.get('state')\} (\{loc.get('zip')\})"\par
+            for loc in locations if loc.get("country") == "United States"\par
+        \})\par
+        \par
+        if us_cities:\par
+            cro_leads.append(\{\par
+                "nct_id": nct_id,\par
+                "phases": phases,\par
+                "accepts_healthy_volunteers": healthy_vol,\par
+                "title": title,\par
+                "central_contact": c_name,\par
+                "central_email": c_email,\par
+                "central_phone": c_phone,\par
+                "us_locations_count": len(us_cities),\par
+                "sample_locations": " | ".join(us_cities[:5])\par
+            \})\par
+            \par
+    return cro_leads\par
+\par
+def fetch_high_prevalence_zips(state_abbr="CA", measure_id="OBESITY", min_prevalence=34.0):\par
+    """\par
+    Pulls ZIP codes from CDC PLACES API with high prevalence of target conditions\par
+    (e.g., 'OBESITY', 'DIABETES', 'BPHIGH', 'CASTHMA') for micro-geo ad targeting.\par
+    """\par
+    params = \{\par
+        "$where": f"stateabbr='\{state_abbr\}' AND measureid='\{measure_id\}' AND data_value > \{min_prevalence\}",\par
+        "$select": "locationname, totalpopulation, data_value, geolocation",\par
+        "$limit": 500\par
+    \}\par
+    resp = requests.get(CDC_PLACES_URL, params=params)\par
+    resp.raise_for_status()\par
+    return resp.json()\par
+\par
+if __name__ == "__main__":\par
+    # 1. Export nationwide CRO investigational drug trials\par
+    trials = fetch_cro_investigational_trials()\par
+    if trials:\par
+        with open("nationwide_cro_trials.csv", "w", newline="", encoding="utf-8") as f:\par
+            writer = csv.DictWriter(f, fieldnames=trials.keys())\par
+            writer.writeheader()\par
+            writer.writerows(trials)\par
+        print(f"Exported \{len(trials)\} active CRO investigational trials.")\par
+\par
+    # 2. Export high-prevalence ZIP codes for low-CPC Meta/Google geo-fencing\par
+    target_zips = fetch_high_prevalence_zips(state_abbr="CA", measure_id="OBESITY", min_prevalence=35.0)\par
+    print(f"Found \{len(target_zips)\} high-prevalence ZIP codes for targeted ad spend.")\par
+\par
+3. How to Monetize Both Tracks Simultaneously\par
+\par
+\bullet  High-Volume Phase 1 Units (Fortrea, ICON, Parexel, Altasciences, Celerion): These units pay substantial stipends ($2,000\endash $10,000+) to healthy adults aged 18\endash 55 for multi-day inpatient pharmacokinetics (PK) stays. Because healthy volunteers don't have a specific disease diagnosis, paid social ads (TikTok/Instagram/Reddit) + SEO targeting "paid medical studies near me" convert at very low CPL ($15\endash $35) and apply to dozens of back-to-back studies at the same clinic.\par
+\bullet  Outpatient & Nationwide Decentralized Trials: Route users who report a higher BMI (27+) or chronic conditions (Type 2 diabetes, hypertension, asthma, dermatology) to outpatient SMOs or remote CRO recruitment vendors (such as SubjectWell, TrialSpark/Formation Bio, or AutoCruitment), many of which run public affiliate/vendor partner programs paying $50 to $250+ per qualified, consented referral.\par
+If you'd like to automate the backend delivery next, I can provide:\par
+\bullet  An n8n workflow JSON that routes leads by study track (healthy_volunteer vs. metabolic_bmi vs. chronic_condition) and sends automated Twilio SMS reminders\par
+\bullet  A Next.js API route (/api/submit-lead) that logs the user's IP address and consent audit trail directly into Supabase\par
+
+\pard\sa200\sl276\slmult1\qc\b\f0\fs48 Netcozy Connect BMI APIs and data Part6\par
+
+\pard\sa200\sl276\slmult1 {\b0\fs22{\field{\*\fldinst{HYPERLINK https://share.google/aimode/33YeHspJEjRxrow9m }}{\fldrslt{https://share.google/aimode/33YeHspJEjRxrow9m\ul0\cf0}}}}\b0\f0\fs22  \par
+
+\pard\sa200\sl276\slmult1\qc\b\fs48 Netcozy Connect BMI APIs and data Part7\par
+
+\pard\sa200\sl276\slmult1 {\b0\fs22{\field{\*\fldinst{HYPERLINK https://share.google/aimode/9TH9AECU42HrH0fws }}{\fldrslt{https://share.google/aimode/9TH9AECU42HrH0fws\ul0\cf0}}}}\b0\f0\fs22  \par
+\par
+\par
+\par
+\par
+To acquire high-intent participants at the lowest possible cost, combine zero-cost programmatic SEO landing pages using Next.js Incremental Static Regeneration (ISR) with micro-budget Reddit and Meta ads engineered to pass platform healthcare policies without triggering expensive review flags or bans.\par
+\par
+1. Zero-Cost Programmatic SEO Generator (app/studies/[city]/[condition]/page.tsx)\par
+\par
+Instead of paying for clicks on every search, this Next.js App Router page dynamically pulls live recruiting trials from ClinicalTrials.gov v2 for any city/condition combination (e.g., /studies/los-angeles-ca/healthy-volunteers, /studies/dallas-tx/obesity-bmi, /studies/nationwide-remote/investigational-drugs), caches them on Vercel's edge CDN for 24 hours (revalidate = 86400), and embeds your pre-screener component.\par
+tsx\par
+import React from "react";\par
+import \{ Metadata \} from "next";\par
+import ClinicalTrialScreener from "@/components/ClinicalTrialScreener";\par
+\par
+// Cache pages at the edge for 24 hours to keep compute costs near $0\par
+export const revalidate = 86400;\par
+\par
+type Props = \{\par
+  params: \{ city: string; condition: string \};\par
+\};\par
+\par
+// Map clean URL slugs to ClinicalTrials.gov query terms & coordinates\par
+const CITY_COORDS: Record<string, \{ label: string; geo?: string \}> = \{\par
+  "los-angeles-ca": \{ label: "Los Angeles, CA", geo: "distance(34.0522,-118.2437,35mi)" \},\par
+  "dallas-tx": \{ label: "Dallas, TX", geo: "distance(32.7767,-96.7970,35mi)" \},\par
+  "miami-fl": \{ label: "Miami, FL", geo: "distance(25.7617,-80.1918,35mi)" \},\par
+  "baltimore-md": \{ label: "Baltimore, MD", geo: "distance(39.2904,-76.6122,35mi)" \},\par
+  "salt-lake-city-ut": \{ label: "Salt Lake City, UT", geo: "distance(40.7608,-111.8910,35mi)" \},\par
+  "nationwide-remote": \{ label: "Nationwide (Remote & At-Home)" \},\par
+\};\par
+\par
+const CONDITION_MAP: Record<\par
+  string,\par
+  \{ label: string; query: string; track: "healthy_volunteer" | "metabolic_bmi" | "chronic_condition" \}\par
+> = \{\par
+  "healthy-volunteers": \{\par
+    label: "Paid Healthy Volunteer (Phase 1)",\par
+    query: "(Fortrea OR ICON OR Parexel OR Altasciences) AND Healthy",\par
+    track: "healthy_volunteer",\par
+  \},\par
+  "obesity-bmi": \{\par
+    label: "Weight Management & Metabolic (BMI)",\par
+    query: "Obesity OR Overweight OR BMI",\par
+    track: "metabolic_bmi",\par
+  \},\par
+  "investigational-drugs": \{\par
+    label: "Investigational Drug & Chronic Condition",\par
+    query: "Investigational Drug",\par
+    track: "chronic_condition",\par
+  \},\par
+\};\par
+\par
+async function getLiveTrials(citySlug: string, conditionSlug: string) \{\par
+  const cityInfo = CITY_COORDS[citySlug] || \{ label: citySlug.replace(/-/g, " ") \};\par
+  const condInfo = CONDITION_MAP[conditionSlug] || \{\par
+    label: conditionSlug.replace(/-/g, " "),\par
+    query: conditionSlug.replace(/-/g, " "),\par
+    track: "chronic_condition" as const,\par
+  \};\par
+\par
+  const url = new URL("https://clinicaltrials.gov");\par
+  url.searchParams.set("query.term", condInfo.query);\par
+  url.searchParams.set("query.intr", "Drug");\par
+  url.searchParams.set("filter.overallStatus", "RECRUITING");\par
+  url.searchParams.set("pageSize", "6");\par
+  if (cityInfo.geo) \{\par
+    url.searchParams.set("filter.geo", cityInfo.geo);\par
+  \}\par
+\par
+  const res = await fetch(url.toString(), \{ next: \{ revalidate: 86400 \} \});\par
+  if (!res.ok) return \{ cityInfo, condInfo, studies: [] \};\par
+\par
+  const data = await res.json();\par
+  return \{ cityInfo, condInfo, studies: data.studies || [] \};\par
+\}\par
+\par
+export async function generateMetadata(\{ params \}: Props): Promise<Metadata> \{\par
+  const cityLabel = CITY_COORDS[params.city]?.label || params.city.replace(/-/g, " ");\par
+  const condLabel = CONDITION_MAP[params.condition]?.label || params.condition.replace(/-/g, " ");\par
+  return \{\par
+    title: `$\{condLabel\} Clinical Trials in $\{cityLabel\} (2026 Recruiting)`,\par
+    description: `Check eligibility in 60 seconds for actively recruiting $\{condLabel.toLowerCase()\} clinical studies in $\{cityLabel\}. No insurance required.`,\par
+  \};\par
+\}\par
+\par
+export default async function ProgrammaticStudyPage(\{ params \}: Props) \{\par
+  const \{ cityInfo, condInfo, studies \} = await getLiveTrials(params.city, params.condition);\par
+\par
+  return (\par
+    <main className="max-w-5xl mx-auto px-4 py-10 space-y-10">\par
+      <header className="space-y-3 text-center max-w-2xl mx-auto">\par
+        <span className="inline-block px-3 py-1 text-xs font-semibold bg-blue-100 text-blue-800 rounded-full">\par
+          Actively Recruiting \f1\bullet  \{cityInfo.label\}\par
+        </span>\par
+        <h1 className="text-3xl sm:text-4xl font-bold text-slate-900">\par
+          \{condInfo.label\} Clinical Studies in \{cityInfo.label\}\par
+        </h1>\par
+        <p className="text-slate-600 text-sm sm:text-base">\par
+          Browse open investigational drug studies near you and complete a 60-second pre-screen to\par
+          connect directly with local study coordinators.\par
+        </p>\par
+      </header>\par
+\par
+      \{/* Embedded Pre-Screener */\}\par
+      <section>\par
+        <ClinicalTrialScreener defaultCategory=\{condInfo.track\} />\par
+      </section>\par
+\par
+      \{/* Live Recruiting Studies Feed (Boosts SEO Keyword Density) */\}\par
+      <section className="space-y-4">\par
+        <h2 className="text-xl font-bold text-slate-900">\par
+          Open Studies Listed on ClinicalTrials.gov (\{studies.length\} Active)\par
+        </h2>\par
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">\par
+          \{studies.map((s: any) => \{\par
+            const proto = s.protocolSection || \{\};\par
+            const id = proto.identificationModule?.nctId;\par
+            const title = proto.identificationModule?.briefTitle;\par
+            const sponsor = proto.sponsorCollaboratorsModule?.leadSponsor?.name;\par
+            return (\par
+              <div key=\{id\} className="p-4 border border-slate-200 rounded-lg bg-white space-y-2">\par
+                <div className="text-xs font-mono text-blue-600">\{id\}</div>\par
+                <h3 className="font-semibold text-slate-900 text-sm line-clamp-2">\{title\}</h3>\par
+                <p className="text-xs text-slate-500">Sponsor: \{sponsor\}</p>\par
+              </div>\par
+            );\par
+          \})\}\par
+        </div>\par
+      </section>\par
+    </main>\par
+  );\par
+\}\par
+Use code with caution.\par
+\par
+Free SEO Indexing Tip (app/sitemap.ts)\par
+\par
+Add a dynamic app/sitemap.ts file that outputs all combinations of your top 50 U.S. metro hubs \f0\'d7 10 study categories (500+ URLs) and submit it to Google Search Console for free organic traffic.\par
+\par
+2. Lowest-Cost Ad Copy & Policy-Compliant Targeting (Meta & Reddit)\par
+\par
+Ad platforms ban healthcare ads that imply knowledge of a user's personal health status (e.g., "Are you obese?" or "Struggling with diabetes?"). IRB and platform-compliant copy must always speak neutrally about the study itself, which dramatically lowers CPMs and avoids account bans.\par
+\par
+Track A: Paid Healthy Volunteers (Fortrea, ICON, Parexel Phase 1 Units)\par
+\par
+\f1\bullet  Best Platform: Reddit Ads (lowest CPC at $0.25\endash $0.60) + Instagram Reels/Stories.\par
+\bullet  Targeting:\par
+ \bullet  Geo: 20-mile radius around Phase 1 clinical pharmacology hubs (e.g., Los Angeles, Dallas, Daytona Beach, Baltimore, Salt Lake City, Madison).\par
+ \bullet  Demographics: Ages 18\endash 55, all genders, no interest targeting (broad targeting lets the algorithm find high-intent users at the lowest CPM).\par
+ \bullet  Reddit Subreddits (for Reddit Ads): r/beermoney, r/sidehustle, r/clinicaltrials, plus local city subreddits (r/LosAngeles, r/Dallas, r/baltimore).\par
+\bullet  Policy-Safe Ad Copy:\par
+ \bullet  Headline: Paid Medical Research Studies Enrolling in [City]\par
+ \bullet  Primary Text: Local clinical research units are seeking healthy adults (ages 18\endash 55) for upcoming Phase 1 investigational medication studies. Qualified participants receive study-related medical exams at no cost and compensation for time and travel. Check basic eligibility in 60 seconds.\par
+ \bullet  Call to Action: Learn More\par
+\par
+Track B: Metabolic / BMI & Investigational Drug Studies (Local & Nationwide Remote)\par
+\par
+\bullet  Best Platform: Meta (Facebook & Instagram) Advantage+ Placements using CDC PLACES high-prevalence ZIP codes (from your Python script) instead of health interest targeting (Meta removed sensitive health interest targeting).\par
+\bullet  Targeting:\par
+ \bullet  Geo: Upload the top 30\endash 50 ZIP codes from your CDC PLACES script within 15 miles of your contracted clinic (or nationwide for remote trials).\par
+ \bullet  Demographics: Ages 25\endash 65.\par
+\bullet  Policy-Safe Ad Copy (Avoids "You" language):\par
+ \bullet  Headline: New Investigational Weight Management Study in [City]\par
+ \bullet  Primary Text: Researchers in [City] are evaluating an investigational medication for adults with a BMI of 30 or higher (or 27+ with certain health factors). No health insurance is required, and compensation may be available for qualified participants. Tap below to see if a study near you is recruiting.\par
+ \bullet  Call to Action: Check Eligibility\par
+\par
+Track C: Zero-Spend Organic Reddit & Community Funnel\par
+\par
+To capture leads with $0 ad spend, run a lightweight Python search script using Reddit's public JSON search endpoints (https://reddit.com) once a day to find users actively asking how to join clinical trials or complaining about GLP-1 insurance denials. Reply manually with objective, helpful instructions on how to filter ClinicalTrials.gov by RECRUITING status and link to your free trial-matching tool as a convenience resource.\par
+To finish wiring up your launch setup, let me know if you need:\par
+\bullet  A dynamic app/sitemap.ts generator to automatically submit all your metro and condition landing pages to Google Search Console\par
+\bullet  A simple B2B contractor/vendor agreement outline covering Cost-Per-Qualified-Lead (CPL) billing terms and HIPAA/IRB responsibilities\f0\par
+
+\pard\sa200\sl276\slmult1\qc\b\fs48 Netcozy Connect BMI APIs and data Part8\par
+{\b0\fs22{\field{\*\fldinst{HYPERLINK https://share.google/aimode/gP4EkWaWCYoVqPUTw }}{\fldrslt{https://share.google/aimode/gP4EkWaWCYoVqPUTw\ul0\cf0}}}}\b0\f0\fs22  \par
+\par
+\par
+\par
+Here is the dynamic app/sitemap.ts generator to get your programmatic pages indexed on Google for free, followed by a B2B Lead-Generation Vendor Agreement outline structured to protect your commissions and keep clinical sites compliant.\par
+\par
+1. Dynamic SEO Sitemap Generator (app/sitemap.ts)\par
+\par
+Drop this file into your Next.js app/ directory. It automatically generates every combination of your target U.S. metro hubs (including major Phase 1 CRO locations) and study categories into a clean XML sitemap at https://yourdomain.com for Google Search Console.\par
+typescript\par
+import \{ MetadataRoute \} from "next";\par
+\par
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://yourdomain.com";\par
+\par
+// High-priority U.S. metros & major Phase 1 CRO hubs (Fortrea, ICON, Parexel, Altasciences, Celerion)\par
+const TARGET_LOCATIONS = [\par
+  "nationwide-remote",\par
+  "los-angeles-ca",\par
+  "dallas-tx",\par
+  "houston-tx",\par
+  "miami-fl",\par
+  "daytona-beach-fl",\par
+  "baltimore-md",\par
+  "salt-lake-city-ut",\par
+  "madison-wi",\par
+  "kansas-city-ks",\par
+  "lincoln-ne",\par
+  "phoenix-az",\par
+  "chicago-il",\par
+  "new-york-ny",\par
+  "atlanta-ga",\par
+  "seattle-wa",\par
+  "denver-co",\par
+  "boston-ma",\par
+  "philadelphia-pa",\par
+  "san-diego-ca",\par
+];\par
+\par
+// Study tracks & high-volume investigational drug categories\par
+const STUDY_CATEGORIES = [\par
+  "healthy-volunteers",\par
+  "obesity-bmi",\par
+  "investigational-drugs",\par
+  "type-2-diabetes",\par
+  "hypertension",\par
+  "asthma-respiratory",\par
+  "dermatology-eczema",\par
+  "migraine-neurology",\par
+];\par
+\par
+export default function sitemap(): MetadataRoute.Sitemap \{\par
+  const routes: MetadataRoute.Sitemap = [\par
+    \{\par
+      url: BASE_URL,\par
+      lastModified: new Date(),\par
+      changeFrequency: "daily",\par
+      priority: 1.0,\par
+    \},\par
+  ];\par
+\par
+  // Generate programmatic combinations (20 locations x 8 categories = 160+ pages)\par
+  for (const city of TARGET_LOCATIONS) \{\par
+    for (const condition of STUDY_CATEGORIES) \{\par
+      routes.push(\{\par
+        url: `$\{BASE_URL\}/studies/$\{city\}/$\{condition\}`,\par
+        lastModified: new Date(),\par
+        changeFrequency: "daily",\par
+        priority: city === "nationwide-remote" ? 0.9 : 0.8,\par
+      \});\par
+    \}\par
+  \}\par
+\par
+  return routes;\par
+\}\par
+Use code with caution.\par
+\par
+2. B2B Clinical Trial Lead-Generation Vendor Agreement (Outline)\par
+\par
+When pitching private research sites, SMOs, or CRO recruitment vendors, having a clean Marketing & Pre-Screening Services Agreement makes you look like an established vendor and protects your payouts. (Note: Have a healthcare/business attorney review your final template before signing contracts).\par
+\par
+Key Clauses to Include:\par
+\par
+1. Scope of Services (Marketing & Pre-Screening Only):\par
+ \f1\bullet  Explicitly state that Vendor (You) provides digital advertising, programmatic web matching, and self-reported pre-screening questionnaires, and does not provide medical advice, clinical screening, or healthcare services.\par
+2. Fee Structure (Compliant CPL / Marketing Retainer):\par
+ \bullet  Define compensation strictly as a flat fee per Qualified Referral (CPL) (e.g., $75\endash $150 per referral) or a fixed monthly advertising budget, payable regardless of whether the candidate ultimately consents, passes medical screening, or enrolls in the trial. (This prevents FDA/HHS Anti-Kickback and IRB "undue inducement" violations).\par
+3. Definition of a "Qualified Referral" & Dispute Window:\par
+ \bullet  Define exact criteria so sites cannot arbitrarily reject valid leads:\par
+  \bullet  Matches protocol pre-screen parameters (e.g., Age 18\endash 55, BMI 18\endash 32 or 30+, target condition, within X miles of site).\par
+  \bullet  Valid, reachable U.S. phone number and email (non-VoIP, non-duplicate within 60 days).\par
+  \bullet  Includes timestamped HIPAA Authorization and TCPA consent log.\par
+ \bullet  Include a 5-to-7 business day dispute window: if the Site does not reject a lead with a documented reason (e.g., duplicate in their database) within 7 days of webhook delivery, the lead is automatically deemed accepted and billable.\par
+4. IRB Approval & Ad Creative Responsibility:\par
+ \bullet  Specify that Client (Research Site / Sponsor) is responsible for submitting Vendor's landing page copy, pre-screener questions, and ad text to the governing Institutional Review Board (IRB) when required by protocol, and Vendor will only run IRB-approved copy.\par
+5. Data Privacy, HIPAA Authorization & TCPA Compliance:\par
+ \bullet  Vendor warrants that every referral includes an auditable electronic record (IP address, timestamp, consent version) of express written TCPA consent and HIPAA Authorization permitting disclosure to Client.\par
+ \bullet  Once transferred, Client assumes full responsibility as a HIPAA-covered entity/research site for securing the participant's Protected Health Information (PHI).\par
+6. Payment Terms & Pilot Cap:\par
+ \bullet  Include a low-friction Pilot Cap (e.g., "Initial pilot capped at 15 Qualified Referrals at $[X] per referral, invoiced upon completion or Net 15") so clinic directors can sign off without needing corporate legal delays.\par
+You now have the full end-to-end technical, compliance, and B2B framework ready to deploy. Let me know if you want help with:\par
+\bullet  Setting up the database query or PostGIS radius-matching logic to automatically pair incoming ZIP codes with the nearest contracted clinic\par
+\bullet  Refining specific study vertical landing pages (e.g., Phase 1 inpatient vs. decentralized GLP-1/metabolic trials)\par
+\b\f0\fs48 Netcozy Connect BMI APIs and data Part9\par
+
+\pard\sa200\sl276\slmult1 {\b0\fs22{\field{\*\fldinst{HYPERLINK https://share.google/aimode/jS71DHIiQX9F44vlR }}{\fldrslt{https://share.google/aimode/jS71DHIiQX9F44vlR\ul0\cf0}}}}\b0\f0\fs22  \par
+\par
+\par
+Here is the PostGIS radius-matching SQL architecture to automatically pair incoming ZIP codes with your highest-paying contracted clinics (or nationwide remote networks), followed by high-converting landing page templates tailored specifically for Phase 1 inpatient healthy volunteer trials versus decentralized metabolic/GLP-1 trials.\par
+\par
+1. PostGIS Automated Radius & Protocol Matching (Supabase SQL)\par
+\par
+Instead of manually routing leads, store your contracted clinics and active studies in PostgreSQL with PostGIS GEOGRAPHY(Point, 4326) coordinates and use a single SQL function to match incoming participants by distance, BMI range, age, and study track.\par
+\par
+A. Sites & Active Protocols Tables\par
+\par
+sql\par
+CREATE EXTENSION IF NOT EXISTS postgis;\par
+\par
+-- 1. Free U.S. ZIP Code Centroid Lookup Table (Populate once from free Census ZCTA Gazetteer file)\par
+CREATE TABLE us_zip_centroids (\par
+    zip_code VARCHAR(5) PRIMARY KEY,\par
+    city TEXT,\par
+    state VARCHAR(2),\par
+    geog GEOGRAPHY(Point, 4326) NOT NULL\par
+);\par
+CREATE INDEX idx_zip_geog ON us_zip_centroids USING GIST (geog);\par
+\par
+-- 2. Contracted Research Sites & CRO Hubs\par
+CREATE TABLE contracted_sites (\par
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\par
+    site_name TEXT NOT NULL, -- e.g., 'Fortrea Dallas CPU' or 'LA Metabolic Research Group'\par
+    webhook_url TEXT NOT NULL,\par
+    cpl_payout NUMERIC(6,2) NOT NULL, -- e.g., 125.00\par
+    is_nationwide_remote BOOLEAN DEFAULT FALSE,\par
+    max_radius_miles INT DEFAULT 35,\par
+    geog GEOGRAPHY(Point, 4326),\par
+    active BOOLEAN DEFAULT TRUE\par
+);\par
+\par
+-- 3. Active Protocol Rules per Site\par
+CREATE TABLE site_protocols (\par
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\par
+    site_id UUID REFERENCES contracted_sites(id) ON DELETE CASCADE,\par
+    nct_id VARCHAR(20) NOT NULL,\par
+    study_category VARCHAR(30) NOT NULL, -- 'healthy_volunteer' | 'metabolic_bmi' | 'chronic_condition'\par
+    min_age INT DEFAULT 18,\par
+    max_age INT DEFAULT 75,\par
+    min_bmi NUMERIC(4,1) DEFAULT 18.0,\par
+    max_bmi NUMERIC(4,1) DEFAULT 50.0,\par
+    requires_nicotine_free BOOLEAN DEFAULT FALSE,\par
+    monthly_lead_cap INT DEFAULT 50,\par
+    active BOOLEAN DEFAULT TRUE\par
+);\par
+Use code with caution.\par
+\par
+B. Automatic Best-Match RPC Function\par
+\par
+Call this function from your Next.js /api/submit-lead route (supabase.rpc('match_best_trial', \{...\})). It finds all active protocols that match the lead's BMI, age, and distance (or nationwide remote eligibility) and automatically selects the highest-paying contracted buyer first.\par
+sql\par
+CREATE OR REPLACE FUNCTION match_best_trial(\par
+    p_zip VARCHAR(5),\par
+    p_category VARCHAR(30),\par
+    p_age INT,\par
+    p_bmi NUMERIC(4,1),\par
+    p_nicotine_free BOOLEAN\par
+)\par
+RETURNS TABLE (\par
+    site_id UUID,\par
+    site_name TEXT,\par
+    nct_id VARCHAR(20),\par
+    webhook_url TEXT,\par
+    cpl_payout NUMERIC(6,2),\par
+    distance_miles NUMERIC\par
+) AS $$\par
+BEGIN\par
+    RETURN QUERY\par
+    SELECT \par
+        s.id AS site_id,\par
+        s.site_name,\par
+        p.nct_id,\par
+        s.webhook_url,\par
+        s.cpl_payout,\par
+        CASE \par
+            WHEN s.is_nationwide_remote THEN 0\par
+            ELSE ROUND((ST_Distance(s.geog, z.geog) / 1609.34)::NUMERIC, 1)\par
+        END AS distance_miles\par
+    FROM site_protocols p\par
+    JOIN contracted_sites s ON p.site_id = s.id\par
+    LEFT JOIN us_zip_centroids z ON z.zip_code = p_zip\par
+    WHERE p.active = TRUE\par
+      AND s.active = TRUE\par
+      AND p.study_category = p_category\par
+      AND p_age BETWEEN p.min_age AND p.max_age\par
+      AND p_bmi BETWEEN p.min_bmi AND p.max_bmi\par
+      AND (p.requires_nicotine_free = FALSE OR p_nicotine_free = TRUE)\par
+      AND (\par
+          s.is_nationwide_remote = TRUE \par
+          OR (z.geog IS NOT NULL AND ST_DWithin(s.geog, z.geog, s.max_radius_miles * 1609.34))\par
+      )\par
+    ORDER BY s.cpl_payout DESC, distance_miles ASC\par
+    LIMIT 1;\par
+END;\par
+$$ LANGUAGE plpgsql;\par
+Use code with caution.\par
+\par
+2. High-Converting Landing Page Templates by Study Vertical\par
+\par
+Participants looking for Phase 1 inpatient stipends have completely different motivations and objections than patients seeking next-generation GLP-1/metabolic medications. Tailoring your programmatic page copy by track increases form completion rates by 30\f1\endash 50%.\par
+\par
+Vertical A: Phase 1 Healthy Volunteer Studies (Fortrea, ICON, Parexel Hubs)\par
+\par
+\bullet  Primary Motivator: Fast, reliable financial compensation, transparent stay schedules, and free comprehensive physical/bloodwork.\par
+\bullet  Key Objections to Answer Above the Fold: "Is it safe?", "How long do I have to stay?", "When do I get paid?"\par
+\bullet  Landing Page Wireframe & Copy:\par
+ \bullet  Hero Headline: Paid Phase 1 Medical Research Studies in [City] \emdash  Compensation Up to $[X,XXX] for Qualified Volunteers\par
+ \bullet  Subheadline: Healthy adults ages 18\endash 55 with a BMI between 18.0 and 32.0 may qualify for upcoming inpatient and outpatient investigational medication studies.\par
+ \bullet  3-Column Value Bar (Trust & Clarity):\par
+  1. FDA-Regulated & IRB-Reviewed: Every study is monitored by independent medical ethics boards and board-certified physicians.\par
+  2. No-Cost Health Screening: Receive full lab work, ECGs, and physical exams at zero cost\emdash no health insurance required.\par
+  3. Stipends Paid Per Visit: Transparent payment schedules for screening visits, overnight stays, and follow-up check-ins.\par
+ \bullet  Embedded Screener: Pre-selected to healthy_volunteer (focusing on age, BMI, nicotine status, and overnight availability).\par
+\par
+Vertical B: Decentralized & Outpatient Metabolic / GLP-1 Trials (Local & Nationwide)\par
+\par
+\bullet  Primary Motivator: Access to next-generation weight management or metabolic investigational drugs (oral GLP-1s, dual/triple agonists) without insurance denials or $1,000/month out-of-pocket costs.\par
+\bullet  Key Objections to Answer Above the Fold: "Do I need insurance?", "What if I get a placebo?", "Do I have to travel to a clinic every week?"\par
+\bullet  Landing Page Wireframe & Copy:\par
+ \bullet  Hero Headline: Now Enrolling: Investigational Weight Management & Metabolic Studies ([City / Nationwide Remote])\par
+ \bullet  Subheadline: Adults with a BMI of 30+ (or 27+ with high blood pressure or pre-diabetes) may qualify to receive investigational study medication and metabolic monitoring at no cost.\par
+ \bullet  3-Column Value Bar (Access & Convenience):\par
+  1. Zero Medication or Lab Costs: Study-related investigational treatments, metabolic panels, and physician consultations are 100% covered.\par
+  2. Remote & Flexible Options: Many participating studies offer direct-to-home medication shipping, connected smart scales, and telehealth visits.\par
+  3. Travel & Time Stipends: Qualified participants receive compensation for completed study visits and check-ins.\par
+ \bullet  Embedded Screener: Pre-selected to metabolic_bmi (focusing on BMI calculation, prior GLP-1 washout period\emdash e.g., 90 days off Ozempic/Zepbound\emdash and comorbidities).\par
+\par
+3. Quick Pro-Tip for Metabolic/GLP-1 Lead Quality\par
+\par
+Almost every Phase 2/3 obesity and metabolic trial in 2026 enforces a 90-day washout exclusion for prior GLP-1 or GIP/GLP-1 medication use (semaglutide, tirzepatide, liraglutide). Adding a single toggle to your metabolic screener\emdash "Have you taken Ozempic, Wegovy, Mounjaro, or Zepbound in the past 90 days?"\emdash lets you immediately separate clean, protocol-ready leads (worth $100\endash $200+ CPL) from washout leads (which you can hold in an automated 90-day Supabase/Twilio nurture queue and re-monetize the day their washout window ends).\f0\par
+
+\pard\sa200\sl276\slmult1\qc\b\fs48 Netcozy Connect BMI APIs and data Part10\par
+
+\pard\sa200\sl276\slmult1 {\b0\fs22{\field{\*\fldinst{HYPERLINK https://share.google/aimode/J1sOijr5GEoOt8IyV }}{\fldrslt{https://share.google/aimode/J1sOijr5GEoOt8IyV\ul0\cf0}}}}\b0\f0\fs22  \par
+\par
+Pulling criminal and court data by the thousands via commercial APIs typically costs $500 to $2,500+ per month, though you can drop that cost to $0\f1\endash $150/month by combining direct city open-data APIs with bulk municipal court portals. [1] (https://github.com/api-evangelist/offendersearch-api), [2] (https://www.softwareadvice.com/bi/unicourt-profile/), [3] (https://casrai.org/guides/socrata)\par
+\par
+1. Pricing for the Commercial APIs\par
+\par
+Commercial aggregators price either by per-call metering (which adds up quickly when pulling thousands of records) or enterprise monthly minimums:\par
+\par
+Provider Pricing Model Estimated Cost for 10,000 Records Key Caveat\par
+OffenderSearch API Pay-as-you-go: $0.15/call (first 2,000), then $0.11/call ~$1,180 Charges per name/record query\par
+UniCourt Enterprise API Custom Enterprise contract starting around $2,250/month + itemized call fees $2,250+ Standard web plans ($49\endash $399/mo) exclude API access\par
+NatCrim API / SFTP Enterprise volume licensing / custom flat-file pricing $1,000\endash $3,000+/mo Requires Consumer Reporting Agency (CRA) or vetted compliance onboarding\par
+judyrecords API Custom commercial API licensing (contact sales) Custom (typically hundreds/mo) Web subscriptions ($45/yr) strictly prohibit automated/API scraping\par
+\par
+\par
+2. Lowest-Cost Alternatives ($0 to ~$100/Month)\par
+\par
+If you need thousands of misdemeanor arrests, bookings, or upcoming court calendars without enterprise pricing, use discovery-based public endpoints where one API request returns up to 50,000 rows at once.\par
+\par
+A. Socrata Open Data API (SODA) \emdash  $0 / Free\par
+\par
+Hundreds of major U.S. cities and counties (including Los Angeles, Chicago, NYC, Seattle, and Austin) publish daily arrest logs, booking rosters, and charge codes directly through Socrata Open Data Portals. [1] (https://data.lacity.org/Public-Safety/Arrest-Data-from-2020-to-4-30-2025/amvf-fr72), [2] (https://casrai.org/guides/socrata)\par
+\bullet  How it works: Every dataset automatically generates a free REST JSON/CSV endpoint (SODA API). You can filter by charge description (e.g., misdemeanor), arrest date, and location in a single query. [1] (https://dev.socrata.com/foundry/datahub.austintexas.gov/hbc5-hmey/embed), [2] (https://casrai.org/guides/socrata)\par
+\bullet  Volume & Cost: Completely free. Registering for a free App Token removes throttling limits so you can pull 10,000+ rows per request. [1] (https://casrai.org/guides/socrata)\par
+\bullet  Example: On the Los Angeles Open Data Portal, LAPD arrest datasets expose charge levels (M for Misdemeanor, F for Felony), arrest dates, and booking locations via direct JSON/CSV endpoints. (Note: Open data portals typically omit defendants' full names for privacy, providing booking numbers, dates, locations, and exact charges instead.) [1] (https://data.lacity.org/Public-Safety/Arrest-Data-from-2020-to-4-30-2025/amvf-fr72), [2] (https://casrai.org/guides/socrata)\par
+\par
+B. County Court Calendars & Jail Roster Feeds \emdash  $0 to $50/Month (Compute/Proxy Cost)\par
+\par
+For upcoming court dates and named misdemeanor bookings (e.g., for legal marketing or bail bond leads), commercial APIs are often slower than local sources.\par
+\bullet  How it works: Most county superior courts (e.g., Los Angeles Superior Court, Harris County TX, Maricopa County AZ) and county sheriff departments publish daily Criminal Court Calendars and 24-Hour Jail Booking Logs as downloadable CSV/TXT bulk files or public HTML tables.\par
+\bullet  Volume & Cost: $0 for the data. You can automate daily ingestion using a lightweight Python script on a $5\endash $20/month cloud VPS (like DigitalOcean or AWS Lightsail) to parse daily court dockets and jail rosters across your target cities.\par
+\par
+C. CourtListener Bulk Data & API \emdash  $0 / Free\par
+\par
+If your use case includes federal misdemeanors (such as offenses on federal land, military bases, or national parks) alongside appellate records, CourtListener by the Free Law Project offers:\par
+\bullet  Bulk CSV/Database Dumps: Free direct downloads of millions of dockets and party records without per-call rate caps.\par
+\bullet  REST API: Free authenticated access for automated docket lookups and webhook alerts.\par
+\par
+Summary Recommendation\par
+\par
+\bullet  If you need anonymized arrest trends/charges across major cities: Use the Socrata Discovery API ($0) to locate municipal arrest endpoints and pull JSON/CSV batches directly.\par
+\bullet  If you need defendant names + upcoming misdemeanor court dates: Skip per-call APIs and pull daily County Court Calendar bulk files directly from your top 10\endash 20 target metro courts ($0 data cost, ~$10/mo server cost).\par
+\bullet  If you must look up a pre-existing list of names nationwide: OffenderSearch is the lowest-friction entry point because it has no multi-thousand-dollar monthly minimum\emdash you only pay per API call ($0.11\endash $0.15). [1] (https://dev.socrata.com/docs/other/discovery), [2] (https://casrai.org/guides/socrata), [3] (https://github.com/api-evangelist/offendersearch-api)\par
+SponsoredCourt Records API Alternatives\par
+go.enformion.com\par
+court records api & data (free trial) | enformiongo - No Minimums\par
+Search and court records API products help users verify and collect accurate information from available public court records\par
+Where to learn more\f0\par
+\par
+\par
+
+\pard\sa200\sl276\slmult1\qc\b\fs48 Netcozy Connect BMI APIs and data Part11\par
+
+\pard\sa200\sl276\slmult1 {\b0\fs22{\field{\*\fldinst{HYPERLINK https://share.google/aimode/KrOcvUF8mvUoBhFLc }}{\fldrslt{https://share.google/aimode/KrOcvUF8mvUoBhFLc\ul0\cf0}}}}\b0\f0\fs22  \par
+\par
+\par
+\par
+Part 1: Lowest-Cost Ways to Get Weight/Height Data by the Thousands\par
+\par
+There is no nationwide commercial API that returns an individual's weight from a name or email, because weight is protected under the Driver's Privacy Protection Act (DPPA) and HIPAA. However, weight and height do appear in specific public records, allowing you to extract them at scale for $0\f1\endash $0.02 per record using these sources:\par
+\par
+1. County Jail Booking Rosters & Sheriff Feeds ($0 / Free)\par
+\par
+Unlike court dockets, county jail booking logs almost universally record physical descriptors\emdash including Height, Weight, Age, Sex, and Charges\emdash as public arrest data.\par
+\bullet  How to pull by the thousands: Many county sheriff offices (e.g., Maricopa County, Harris County, Broward County, and California county jail portals) publish daily or searchable booking rosters.\par
+\bullet  API / Automation approach: Use Socrata Open Data APIs where available (free), or run a lightweight Python scraper on a $10\endash $20/month VPS to parse daily county booking tables. Because you already have the defendant's name and booking date from arrest records, matching them to the jail roster gives you exact Height and Weight to calculate BMI (weight_lb / [height_in]^2 * 703).\par
+\par
+2. State Department of Corrections (DOC) & Warrant Portals ($0 / Free)\par
+\par
+State DOC offender databases and county active-warrant portals publish physical characteristics (Height and Weight) alongside names and birth years for public identification.\par
+\bullet  Bulk Access: Several state DOCs offer free weekly/monthly bulk CSV/TXT database dumps on their open data portals, or can be queried in bulk via standard REST endpoints at zero data cost.\par
+\par
+3. Consumer Data Brokers (Modelled Health/Fitness Segments) ($0.01\endash $0.03 per record)\par
+\par
+If your list comes from non-booking sources (such as civil or traffic dockets), commercial consumer data providers like DataAxle, ExactData, or Acxiom offer bulk appending of self-reported lifestyle and wellness attributes (e.g., interest in weight loss, plus-size apparel buyers, or fitness propensity) for $10\endash $30 per 1,000 records, though they do not provide exact clinical weight.\par
+\par
+Part 2: Lowest-Cost Ads & Outreach for Clinical Research Recruitment\par
+\par
+If you are recruiting participants for clinical studies at CROs like Fortrea, ICON, or Parexel, you cannot upload a list of specific individuals to Meta or Google Ads to target them for health conditions. Both platforms strictly ban using Custom Audiences (Customer Match) for clinical trial recruitment, and the FDA/IRB requires prior approval for all recruitment materials. [1] (https://bondtrials.com/clinical-trial-ads), [2] (https://support.google.com/adspolicy/answer/16700746?hl=en-GB), [3] (https://www.curvecompliance.com/google-ads-audience-segments-healthcare-safe-targeting)\par
+Instead, use these lowest-cost compliant channels to reach qualified participants in metro areas:\par
+\par
+1. Geo-Targeted Meta Ads (Facebook & Instagram) \emdash  Lowest Cost Per Lead ($15\endash $45/lead)\par
+\par
+Meta is the highest-volume, lowest-cost paid ad channel for Phase I\endash IV healthy volunteer and BMI-specific studies when configured correctly:\par
+\bullet  Targeting Setup: Do not upload customer lists or target health interests (which trigger policy rejections). Instead, target broad demographics + tight metro radius (e.g., 15\endash 25 miles around Fortrea, ICON, or Parexel clinic locations in cities like Los Angeles, Dallas, Miami, or Raleigh). Let Meta's algorithm optimize via your pre-screener landing page. [1] (https://www.brighterclick.com/blog-post/clinical-trial-facebook-ads), [2] (https://www.brighterclick.com/blog-post/patient-recruitment-marketing-a-complete-guide-for-clinical-trials)\par
+\bullet  Compliant Ad Copy: Never imply the viewer has a condition (e.g., avoid "Are you overweight?"). Use neutral, IRB-approved phrasing such as: "Local clinical research study enrolling adults ages 18\endash 65. Compensation up to $X for time and travel. Check eligibility." [1] (https://www.brighterclick.com/blog-post/patient-recruitment-marketing-a-complete-guide-for-clinical-trials), [2] (https://www.referohq.com/blog/clinical-trial-advertising), [3] (https://bondtrials.com/clinical-trial-ads)\par
+\bullet  Optimization Trick: Use Meta Lead Ads (Instant Forms) with a 3-question pre-screener (Age, Height/Weight, ZIP code) to cut cost-per-lead by 30%\endash 50% compared to external websites.\par
+\par
+2. Reddit & Craigslist Local Community Posts \emdash  $0 to $0.20 CPC\par
+\par
+\bullet  Reddit Ads: Target city-specific subreddits (e.g., r/LosAngeles, r/Dallas, r/houston) and side-hustle communities (r/beermoney) with geo-fencing around CRO clinic cities. CPCs regularly run $0.15\endash $0.40.\par
+\bullet  Craigslist "Volunteers" & "Gigs" Sections: Posting IRB-approved study notices in the Volunteers section of major metro Craigslist boards is free (or $3\endash $10 in select paid gig categories) and consistently generates high-intent healthy volunteers for paid inpatient/outpatient CRO studies.\par
+\par
+3. Automated Pre-Screening & Direct Follow-Up ($0.01\endash $0.03 per contact)\par
+\par
+\bullet  Speed-to-Lead SMS/Voice: Clinical trial leads drop off rapidly if not contacted within 5 minutes. Connect your Meta Instant Form via webhook (using Make.com or Zapier) to Twilio (~$0.0079/SMS) to immediately text qualifying applicants a link to book their clinic screening call.\par
+\bullet  A2P 10DLC Compliance: If sending automated SMS at scale, register a 10DLC brand and campaign ($4\endash $15/mo) and include clear opt-out text (Reply STOP to unsubscribe) to prevent carrier filtering.\par
+\bullet  Cold Outreach Warning: Avoid cold-messaging individuals scraped from arrest records about medical or weight-related clinical trials. Doing so violates IRB human-subject protection rules, CAN-SPAM/TCPA (if texting without prior express written consent), and Meta/LinkedIn anti-spam policies. Keep your outreach strictly inbound via geo-targeted ads and local listings. [1] (https://bondtrials.com/clinical-trial-ads)\par
+To help you map out the exact campaign setup or data pipeline, let me know:\par
+\bullet  Target metro areas (e.g., Los Angeles, Dallas, Miami, or nationwide)\par
+\bullet  Whether you are working directly with an IRB-approved sponsor/CRO or operating as a third-party referral partner\f0\par
+
+\pard\sa200\sl276\slmult1\qc\b\fs48 Netcozy Connect BMI APIs and data Part12\par
+
+\pard\sa200\sl276\slmult1 {\b0\fs22{\field{\*\fldinst{HYPERLINK https://share.google/aimode/F2WUuW9rDUndLshDO }}{\fldrslt{https://share.google/aimode/F2WUuW9rDUndLshDO\ul0\cf0}}}}\b0\f0\fs22  \par
+\par
+\par
+To run clinical trial recruitment as a third-party referral partner across major U.S. metro areas and nationwide at the lowest cost, use a centralized general-health volunteer registry funnel paired with hyper-local metro ad campaigns rather than running separate ads for every individual CRO study.\par
+Because third-party partners rarely hold direct IRB approval for every individual Fortrea, ICON, or Parexel protocol, routing traffic into your own pre-screening database lets you legally capture leads once and match them to multiple studies over time.\par
+\par
+1. The Lowest-Cost Third-Party Funnel Architecture\par
+\par
+Instead of sending cold ad traffic directly to a CRO link (where you lose attribution and pay high CPCs per study), build a 2-step general registry funnel:\par
+1. Top-of-Funnel Hook ("Paid Research Registry"): Run broad, compliant ads inviting adults in target metro areas to join a free local clinical research participant registry. Because you are advertising a general registry rather than a specific drug or disease, you avoid Meta/Google medical ad restrictions and IRB copy bottlenecks.\par
+2. Self-Reported Pre-Screener (Capture BMI & Demographics): On your landing page or Meta Instant Form, ask 4 quick qualification questions:\par
+ \f1\bullet  ZIP Code (to route them to nearby Fortrea, ICON, or Parexel clinics)\par
+ \bullet  Age & Biological Sex\par
+ \bullet  Height & Weight (auto-calculates BMI in the background so you don't need external data scraping)\par
+ \bullet  TCPA Express Written Consent Checkbox (required to legally text/call them when a matching trial opens)\par
+\par
+2. Metro + Nationwide Ad Strategy (Lowest Cost Per Lead)\par
+\par
+\par
+A. Focus Ad Spend on High-Density CRO Clinic Hubs (20-Mile Radius)\par
+\par
+Fortrea, ICON, and Parexel rely heavily on Phase I inpatient units and outpatient sites concentrated in specific U.S. metros. Concentrating budget within a 15\endash 25 mile radius of these hubs yields the lowest Cost Per Lead ($12\endash $35/lead) and highest clinic show-up rates:\par
+\bullet  West Coast: Los Angeles / Orange County (CA), San Diego (CA), Phoenix (AZ), Salt Lake City (UT)\par
+\bullet  Texas & South: Dallas\endash Fort Worth (TX), Austin (TX), San Antonio (TX), Miami / Orlando (FL), Atlanta (GA)\par
+\bullet  Midwest & East Coast: Lenexa / Kansas City (KS), Chicago (IL), Raleigh\endash Durham (NC), Baltimore / Rockville (MD), Neptune / Newark (NJ)\par
+\par
+B. Nationwide "Broad-Sweep" Campaign for Virtual & Decentralized Trials\par
+\par
+For nationwide reach, run a separate Broad Advantage+ Campaign on Meta targeting all U.S. states outside your metro hubs, capping your bid or cost-per-result goal. Route nationwide leads into decentralized (at-home) studies or travel-reimbursed Phase I inpatient studies (many Fortrea and ICON inpatient units pay travel stipends for volunteers flying in from out of state).\par
+\par
+C. Lowest-Cost Ad Formats to Use\par
+\par
+\bullet  Meta Instant Forms (Facebook & Instagram): Set objective to Leads -> Instant Forms (Higher Intent). Keep the form inside Facebook/Instagram so users don't bounce on slow mobile websites.\par
+\bullet  Reddit Metro Subreddit Ads: Target local city subreddits (r/LosAngeles, r/Dallas, r/atlanta, r/Miami) + r/clinicaltrials and r/beermoney using simple text/image ads highlighting study compensation ranges.\par
+\bullet  Craigslist "Volunteers" Section: Post weekly study announcements in the top 15 CRO metro areas ($0/post in Volunteers; $3\endash $10/post in Gigs).\par
+\par
+3. Automated Matching & Re-Monetization Stack (~$50\endash $100/Month Total)\par
+\par
+As a third-party referral partner, your highest margin comes from re-contacting your database whenever a new Fortrea, ICON, or Parexel study opens in their ZIP code:\par
+\par
+Tool Layer Recommended Low-Cost Stack Monthly Cost Role\par
+Form & CRM Storage Airtable or GoHighLevel $20 \endash  $97/mo Stores leads tagged by ZIP, Age, BMI, and Consent Timestamp\par
+Webhook Automation Make.com $9/mo Instantly routes new leads from Meta/Web forms into your CRM and triggers SMS\par
+SMS & Voice Outreach Twilio (with A2P 10DLC) ~$0.008/SMS + $15/mo Sends automated study-match alerts to matching ZIP + BMI segments\par
+\par
+\par
+Critical Compliance Rules for Third-Party Partners\par
+\par
+\bullet  Never Claim CRO Affiliation Without Permission: Do not use Fortrea, ICON, or Parexel logos or trademarks in your ad creative unless explicitly authorized in your referral partner agreement. Use generic phrasing ("Major Clinical Research Centers in [City]").\par
+\bullet  IRB Approval Before Study-Specific Ads: If you run an ad mentioning a specific drug, sponsor, or protocol, that exact ad text must be approved by the study's Institutional Review Board (IRB) first. Keep your ads focused on your general research registry until you receive IRB-approved creative from the sponsor/CRO.\par
+\bullet  Maintain TCPA Logs: Always save the timestamp, IP address, and exact consent wording when a user submits their phone number so your Twilio SMS campaigns remain legally compliant.\par
+If you'd like to build this out next, let me know:\par
+\bullet  Whether you already have referral agreements/affiliate links with Fortrea, ICON, or Parexel, or need help finding their partner/recruitment networks\par
+\bullet  Your starting monthly ad budget so I can break down the exact daily spend split between metro hubs and nationwide campaigns\f0\par
+\par
+}
+ 

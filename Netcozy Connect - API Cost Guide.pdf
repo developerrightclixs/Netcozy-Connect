@@ -1,0 +1,174 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 2 /Kids [11 0 R 19 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Annot /Subtype /Link /Rect [48 48 138 59] /Border [0 0 0] /A << /S /URI /URI (https://clinicaltrials.gov/data-api/how-download-study-records) >> >>
+endobj
+6 0 obj
+<< /Type /Annot /Subtype /Link /Rect [221 48 331 59] /Border [0 0 0] /A << /S /URI /URI (https://developer.ticketmaster.com/products-and-docs/apis/discovery-api/v2/) >> >>
+endobj
+7 0 obj
+<< /Type /Annot /Subtype /Link /Rect [394 48 444 59] /Border [0 0 0] /A << /S /URI /URI (https://vpic.nhtsa.dot.gov/api/) >> >>
+endobj
+8 0 obj
+<< /Type /Annot /Subtype /Link /Rect [48 35 168 46] /Border [0 0 0] /A << /S /URI /URI (https://evyachtsales.com/) >> >>
+endobj
+9 0 obj
+<< /Type /Annot /Subtype /Link /Rect [221 35 286 46] /Border [0 0 0] /A << /S /URI /URI (https://www.researchmatch.org/researchers/) >> >>
+endobj
+10 0 obj
+<< /Length 3803 >>
+stream
+0.06 0.13 0.22 rg 0 662 612 130 re f
+0.09 0.66 0.60 rg 0 658 612 4 re f
+BT /F2 11 Tf 0.42 0.89 0.82 rg 1 0 0 1 48 751 Tm (NETCOZY CONNECT  /  API COST GUIDE) Tj ET
+BT /F2 23 Tf 1 1 1 rg 1 0 0 1 48 715 Tm (What we can build without a paid API) Tj ET
+BT /F1 12 Tf 0.84 0.90 0.94 rg 1 0 0 1 48 685 Tm (MVP scope and dependencies) Tj ET
+BT /F2 12 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 629 Tm (Marketing profiles) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 612 Tm (Use business-submitted descriptions, websites, photos and templates. Keep profile creation and) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 598 Tm (draft review inside Netcozy.) Tj ET
+BT /F2 12 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 572 Tm (Yachts, real estate and aircraft) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 555 Tm (Add the Engel & Volkers Yachting link, then add real-estate and aircraft partner links as they) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 541 Tm (arrive. Brokers and agents can submit and maintain their own listings. Live inventory sync is) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 527 Tm (a separate integration.) Tj ET
+BT /F2 12 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 501 Tm (Broker and agent recruitment) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 484 Tm (Use partner referrals, manual prospecting and opt-in signup for yacht and aircraft brokers,) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 470 Tm (real-estate brokers and agents. Each can add a company link. Search registered profiles in) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 456 Tm (Netcozy's database.) Tj ET
+BT /F2 12 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 430 Tm (Entertainment) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 413 Tm (Manually add events and support free registration. Ticketmaster Discovery offers a public) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 399 Tm (developer API with a default quota of 5,000 requests/day. Paid ticket sales need payment) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 385 Tm (processing.) Tj ET
+BT /F2 12 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 359 Tm (Research study discovery) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 342 Tm (ClinicalTrials.gov provides public study records and links to study sites. CDC PLACES and the) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 328 Tm (Census API provide aggregate data. CMS Open Payments provides public payment data.) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 314 Tm (ResearchMatch access is free for researchers at participating institutions.) Tj ET
+BT /F2 12 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 288 Tm (Automotive) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 271 Tm (Use dealer-submitted listings and website links. NHTSA vPIC can decode U.S. VINs. Live prices,) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 257 Tm (photos and availability come from the dealer or broker.) Tj ET
+BT /F2 12 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 231 Tm (Budget note) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 214 Tm (No new paid API is needed for this scope. Development, hosting, storage and email may still) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 200 Tm (have costs.) Tj ET
+BT /F2 9 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 65 Tm (Provider references) Tj ET
+BT /F1 9 Tf 0.03 0.37 0.34 rg 1 0 0 1 48 50 Tm (ClinicalTrials.gov) Tj ET
+BT /F1 9 Tf 0.03 0.37 0.34 rg 1 0 0 1 221 50 Tm (Ticketmaster Discovery) Tj ET
+BT /F1 9 Tf 0.03 0.37 0.34 rg 1 0 0 1 394 50 Tm (NHTSA vPIC) Tj ET
+BT /F1 9 Tf 0.03 0.37 0.34 rg 1 0 0 1 48 37 Tm (Engel & Volkers Yachting) Tj ET
+BT /F1 9 Tf 0.03 0.37 0.34 rg 1 0 0 1 221 37 Tm (ResearchMatch) Tj ET
+BT /F1 8 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 19 Tm (24 November 2026  |  USD  |  Provider terms and quotas may change) Tj ET
+BT /F1 8 Tf 0.13 0.21 0.29 rg 1 0 0 1 537 19 Tm (1 / 2) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R /Annots [5 0 R 6 0 R 7 0 R 8 0 R 9 0 R] >>
+endobj
+12 0 obj
+<< /Type /Annot /Subtype /Link /Rect [48 48 133 59] /Border [0 0 0] /A << /S /URI /URI (https://www.firecrawl.dev/pricing) >> >>
+endobj
+13 0 obj
+<< /Type /Annot /Subtype /Link /Rect [221 48 291 59] /Border [0 0 0] /A << /S /URI /URI (https://aistudio.google.com/docs/pricing) >> >>
+endobj
+14 0 obj
+<< /Type /Annot /Subtype /Link /Rect [394 48 474 59] /Border [0 0 0] /A << /S /URI /URI (https://cloud.google.com/text-to-speech/pricing) >> >>
+endobj
+15 0 obj
+<< /Type /Annot /Subtype /Link /Rect [48 35 118 46] /Border [0 0 0] /A << /S /URI /URI (https://lumen5.com/pricing/) >> >>
+endobj
+16 0 obj
+<< /Type /Annot /Subtype /Link /Rect [221 35 271 46] /Border [0 0 0] /A << /S /URI /URI (https://lumen5.com/developers/api/) >> >>
+endobj
+17 0 obj
+<< /Type /Annot /Subtype /Link /Rect [394 35 444 46] /Border [0 0 0] /A << /S /URI /URI (https://elevenlabs.io/pricing) >> >>
+endobj
+18 0 obj
+<< /Length 4516 >>
+stream
+0.06 0.13 0.22 rg 0 662 612 130 re f
+0.09 0.66 0.60 rg 0 658 612 4 re f
+BT /F2 11 Tf 0.42 0.89 0.82 rg 1 0 0 1 48 751 Tm (NETCOZY CONNECT  /  API COST GUIDE) Tj ET
+BT /F2 23 Tf 1 1 1 rg 1 0 0 1 48 715 Tm (What requires a budget or partner approval) Tj ET
+BT /F1 12 Tf 0.84 0.90 0.94 rg 1 0 0 1 48 685 Tm (Provider costs, permissions and next decisions) Tj ET
+BT /F2 12 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 629 Tm (Live inventory feeds | Partner quote) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 612 Tm (Ask each yacht, real-estate, aircraft and automotive partner for an authorized API, feed or) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 598 Tm (scheduled CSV/XML export. Confirm listing and photo display rights, update frequency, removal) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 584 Tm (of sold listings, and any access fees.) Tj ET
+BT /F2 12 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 558 Tm (Automated marketing | Free pilot, paid at scale) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 541 Tm (Firecrawl lists 1,000 free credits/month. Gemini offers model-specific free tiers and paid) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 527 Tm (batch pricing. Start with supplied profile content and budget for automated extraction and) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 513 Tm (multilingual generation as usage grows.) Tj ET
+BT /F2 12 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 487 Tm (Multilingual voiceover | Metered) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 470 Tm (Google Cloud lists Standard and WaveNet at 4M characters/month free, then $4 per 1M, with) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 456 Tm (billing enabled. Example: 10,000 scripts x 1,500 characters costs about $44 for audio with the) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 442 Tm (full allowance available. ElevenLabs offers paid commercial plans.) Tj ET
+BT /F2 12 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 416 Tm (Lumen5 video | Free pilot, paid production) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 399 Tm (Free lists 5 branded videos/month. Basic lists $19/month billed annually, unlimited video) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 385 Tm (creation and 240 AI voice minutes/year. The API has request and upload limits. Confirm bulk) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 371 Tm (export, external audio uploads and language support before purchase.) Tj ET
+BT /F2 12 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 345 Tm (Paid tickets and broker discovery | Optional costs) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 328 Tm (Budget for payment processing if Netcozy sells tickets. Confirm partner terms for third-party) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 314 Tm (ticket sales. Automated broker discovery and contact enrichment may also require a paid) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 300 Tm (provider.) Tj ET
+BT /F2 12 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 274 Tm (Study referrals | Sponsor agreement) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 257 Tm (Keep public study search separate from participant intake. Confirm the sponsor or site,) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 243 Tm (recruitment review, how referrals are handled, and who pays and receives the proposed $500 and) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 229 Tm (what triggers it.) Tj ET
+BT /F2 12 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 203 Tm (Automotive contact | Ask today) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 186 Tm (Request a sample feed with listing ID, VIN, year, make, model, trim, mileage, price, currency,) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 172 Tm (availability, location, photos and source URL. Confirm update cadence, sold status, inquiry) Tj ET
+BT /F1 10.5 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 158 Tm (routing, reuse rights and fees.) Tj ET
+BT /F2 9 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 65 Tm (Provider references) Tj ET
+BT /F1 9 Tf 0.03 0.37 0.34 rg 1 0 0 1 48 50 Tm (Firecrawl pricing) Tj ET
+BT /F1 9 Tf 0.03 0.37 0.34 rg 1 0 0 1 221 50 Tm (Gemini pricing) Tj ET
+BT /F1 9 Tf 0.03 0.37 0.34 rg 1 0 0 1 394 50 Tm (Google Cloud TTS) Tj ET
+BT /F1 9 Tf 0.03 0.37 0.34 rg 1 0 0 1 48 37 Tm (Lumen5 pricing) Tj ET
+BT /F1 9 Tf 0.03 0.37 0.34 rg 1 0 0 1 221 37 Tm (Lumen5 API) Tj ET
+BT /F1 9 Tf 0.03 0.37 0.34 rg 1 0 0 1 394 37 Tm (ElevenLabs) Tj ET
+BT /F1 8 Tf 0.13 0.21 0.29 rg 1 0 0 1 48 19 Tm (24 November 2026  |  USD  |  Provider terms and quotas may change) Tj ET
+BT /F1 8 Tf 0.13 0.21 0.29 rg 1 0 0 1 537 19 Tm (2 / 2) Tj ET
+endstream
+endobj
+19 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 18 0 R /Annots [12 0 R 13 0 R 14 0 R 15 0 R 16 0 R 17 0 R] >>
+endobj
+20 0 obj
+<< /Title (Netcozy Connect API Cost Guide) >>
+endobj
+xref
+0 21
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000129 00000 n 
+0000000199 00000 n 
+0000000274 00000 n 
+0000000447 00000 n 
+0000000634 00000 n 
+0000000777 00000 n 
+0000000913 00000 n 
+0000001067 00000 n 
+0000004923 00000 n 
+0000005101 00000 n 
+0000005246 00000 n 
+0000005399 00000 n 
+0000005559 00000 n 
+0000005698 00000 n 
+0000005845 00000 n 
+0000005987 00000 n 
+0000010556 00000 n 
+0000010746 00000 n 
+trailer
+<< /Size 21 /Root 1 0 R /Info 20 0 R >>
+startxref
+10808
+%%EOF
