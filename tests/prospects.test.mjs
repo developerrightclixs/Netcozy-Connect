@@ -2,7 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
-import { contact, employer } from "../src/features/prospects/domain.mjs";
+import {
+  contact,
+  employer,
+  manualContact,
+} from "../src/features/prospects/domain.mjs";
 const fields = {
   Name: "Alex",
   Email: "Alex@example.org",
@@ -37,7 +41,11 @@ test("private prospects, idempotent imports, send lock and registration", async 
     await db.exec(
       "create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz);create function auth.uid() returns uuid language sql as $$select null::uuid$$;",
     );
-    for (const file of ["202611100001_shared_core", "202612150011_prospects"])
+    for (const file of [
+      "202611100001_shared_core",
+      "202612150011_prospects",
+      "202612150012_manual_contacts",
+    ])
       await db.exec(
         (
           await readFile("supabase/migrations/" + file + ".sql", "utf8")
@@ -82,8 +90,25 @@ test("private prospects, idempotent imports, send lock and registration", async 
       (await call("list")).find((r) => r.email).status,
       "registered",
     );
+    const input = {
+      name: "Lee",
+      kind: "Employer",
+      industry: "Retail",
+      email: "Lee@example.org",
+    };
+    assert.equal(manualContact.safeParse(input).success, false);
+    const manual = manualContact.parse({ ...input, approved: true });
+    assert.equal(manual.email, "lee@example.org");
+    assert.equal(await call("import", [manual]), 1);
+    assert.equal(await call("import", [manual]), 0);
+    const saved = (await call("list")).find((r) => r.source === "Manual");
+    assert.equal((await call("claim", [], saved.id)).email, manual.email);
+    assert.equal(await call("claim", [], saved.id), null);
     await db.exec("update nc_profiles set onboarding_complete=true");
-    assert.equal((await call("list")).find((r) => r.email).status, "onboarded");
+    assert.equal(
+      (await call("list")).find((r) => r.email === person.email).status,
+      "onboarded",
+    );
   } finally {
     await db.close();
   }

@@ -9,7 +9,11 @@ import {
 } from "@/lib/supabase/server";
 import { supabaseConfig, applicationOrigin } from "@/lib/env.mjs";
 import { isAdmin } from "@/features/core/domain";
-import { contact, employer } from "@/features/prospects/domain.mjs";
+import {
+  contact,
+  employer,
+  manualContact,
+} from "@/features/prospects/domain.mjs";
 
 export const maxDuration = 60;
 function required(name: string) {
@@ -41,6 +45,13 @@ async function rpc(action: string, target?: string, items?: unknown[]) {
     body: JSON.stringify({ action, target, items }),
   });
 }
+function airtableReady() {
+  return Boolean(
+    process.env.AIRTABLE_BASE_ID &&
+    process.env.AIRTABLE_TABLE_ID &&
+    process.env.AIRTABLE_TOKEN,
+  );
+}
 function airtable(path: string) {
   const base = encodeURIComponent(required("AIRTABLE_BASE_ID")),
     table = encodeURIComponent(required("AIRTABLE_TABLE_ID"));
@@ -61,7 +72,7 @@ async function sync() {
       );
     })(),
     (async () => {
-      if (!process.env.AIRTABLE_TOKEN) return "Contact feed not configured";
+      if (!airtableReady()) return "";
       const rows: unknown[] = [];
       let offset = "";
       do {
@@ -89,6 +100,7 @@ async function sync() {
         ? r.value
         : (i ? "Airtable" : "Arbeitnow") + " import failed",
     )
+    .filter(Boolean)
     .join(" · ");
   return { message, failed: results.some((r) => r.status === "rejected") };
 }
@@ -100,9 +112,12 @@ async function invite(id: string) {
   if (!row) throw new ServiceError(409, "This contact is no longer eligible.");
   let attempted = false;
   try {
-    const current = contact(
-      await airtable("/" + encodeURIComponent(row.external_id)),
-    );
+    const current =
+      row.source === "Manual"
+        ? row
+        : row.source === "Airtable"
+          ? contact(await airtable("/" + encodeURIComponent(row.external_id)))
+          : null;
     if (!current || current.email !== row.email)
       throw new ServiceError(
         409,
@@ -160,6 +175,7 @@ export async function POST(req: NextRequest) {
       throw new ServiceError(403, "Admins only.");
     const body = z
       .discriminatedUnion("action", [
+        z.object({ action: z.literal("add"), contact: manualContact }),
         z.object({ action: z.literal("invite"), id: z.uuid() }),
         z.object({ action: z.enum(["list", "sync"]) }),
       ])
@@ -168,22 +184,24 @@ export async function POST(req: NextRequest) {
     required("SUPABASE_SERVICE_ROLE_KEY");
     const action = body.data;
     const message =
-      action.action === "sync"
-        ? (await sync()).message
-        : action.action === "invite"
-          ? await invite(action.id)
-          : "";
+      action.action === "add"
+        ? (await rpc("import", undefined, [action.contact]))
+          ? "Contact saved. No email sent."
+          : "Contact already exists, is registered or the 500 manual contact limit was reached."
+        : action.action === "sync"
+          ? (await sync()).message
+          : action.action === "invite"
+            ? await invite(action.id)
+            : "";
     const response = NextResponse.json({
       rows: await rpc("list"),
       message,
       mailReady: Boolean(
         process.env.GMAIL_APP_PASSWORD &&
         process.env.INVITE_FROM &&
-        process.env.APP_BASE_URL &&
-        process.env.AIRTABLE_BASE_ID &&
-        process.env.AIRTABLE_TABLE_ID &&
-        process.env.AIRTABLE_TOKEN,
+        process.env.APP_BASE_URL,
       ),
+      airtableReady: airtableReady(),
     });
     if (s.tokens) setSession(response, s.tokens);
     return response;

@@ -56,19 +56,22 @@ export function Workspace({ section }: { section: string }) {
     [error, setError] = useState(""),
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
+  const endpoint =
+    section === "admin" ? "/api/core" : "/api/core?view=workspace";
   const load = useCallback(async () => {
-    const r = await fetch("/api/core", { cache: "no-store" });
+    const r = await fetch(endpoint, { cache: "no-store" });
     if (r.status === 401) {
       router.replace("/login");
       return;
     }
     const body = await r.json();
     if (!r.ok) throw new Error(body.error ?? "Unable to load your workspace.");
+    setError("");
     setData(body);
-  }, [router]);
+  }, [router, endpoint]);
   useEffect(() => {
     let active = true;
-    fetch("/api/core", { cache: "no-store" })
+    fetch(endpoint, { cache: "no-store" })
       .then(async (r) => {
         if (r.status === 401) {
           router.replace("/login");
@@ -76,7 +79,10 @@ export function Workspace({ section }: { section: string }) {
         }
         const body = await r.json();
         if (!r.ok) throw new Error(body.error ?? "Unable to load workspace.");
-        if (active) setData(body);
+        if (active) {
+          setError("");
+          setData(body);
+        }
       })
       .catch((e) => {
         if (active) setError(e.message);
@@ -84,7 +90,7 @@ export function Workspace({ section }: { section: string }) {
     return () => {
       active = false;
     };
-  }, [router]);
+  }, [router, endpoint]);
   const run: Run = async (action, input) => {
     if (busy) return false;
     setBusy(true);

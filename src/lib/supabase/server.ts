@@ -69,6 +69,23 @@ export class Supabase {
       );
   }
   async request<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+    try {
+      return await this.requestOnce<T>(path, method, body);
+    } catch (error) {
+      if (
+        method !== "GET" ||
+        !(error instanceof ServiceError) ||
+        error.code !== "UPSTREAM_READ"
+      )
+        throw error;
+      return this.requestOnce<T>(path, method, body);
+    }
+  }
+  private async requestOnce<T>(
+    path: string,
+    method: string,
+    body?: unknown,
+  ): Promise<T> {
     let response: Response;
     try {
       response = await fetch(this.config.url + path, {
@@ -85,7 +102,11 @@ export class Supabase {
         signal: AbortSignal.timeout(10000),
       });
     } catch {
-      throw new ServiceError(503, "Supabase is unavailable. Please try again.");
+      throw new ServiceError(
+        503,
+        "Supabase is unavailable. Please try again.",
+        "UPSTREAM_READ",
+      );
     }
     if (!response.ok) {
       if (response.status === 401 && !path.startsWith("/auth/"))
@@ -135,8 +156,17 @@ export class Supabase {
       );
     }
     if (response.status === 204) return undefined as T;
-    const value = await response.text();
-    return (value ? JSON.parse(value) : undefined) as T;
+    try {
+      const value = await response.text();
+      if (!value && method === "GET") throw new Error("Empty response");
+      return (value ? JSON.parse(value) : undefined) as T;
+    } catch {
+      throw new ServiceError(
+        503,
+        "The Supabase response was incomplete. Please try again.",
+        "UPSTREAM_READ",
+      );
+    }
   }
   table<T>(table: string, query = "", method = "GET", body?: unknown) {
     return this.request<T[]>(

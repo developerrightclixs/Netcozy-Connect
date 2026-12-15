@@ -48,7 +48,7 @@ async function matchingConsent(s: Session) {
   }>("consents", "owner_id=eq." + s.user.id + "&order=created_at.desc,id.desc");
   return latestConsent(consents, "matching", "platform");
 }
-async function bootstrap(s: Session) {
+async function bootstrap(s: Session, includeAdmin: boolean) {
   const assigned = await roles(s);
   const owner = "owner_id=eq." + s.user.id;
   const [
@@ -117,7 +117,7 @@ async function bootstrap(s: Session) {
       )
     : [];
   let admin: Record<string, unknown> | null = null;
-  if (isAdmin(assigned)) {
+  if (includeAdmin && isAdmin(assigned)) {
     const [users, allRoles, checks, requests, events, versions] =
       await Promise.all([
         s.client.table<Row>("profiles", "order=created_at.desc&limit=200"),
@@ -382,6 +382,20 @@ async function mutation(s: Session, action: string, data: unknown) {
   }
 }
 function failure(error: unknown) {
+  if (!(error instanceof ServiceError || error instanceof z.ZodError)) {
+    console.error(
+      JSON.stringify({
+        event: "workspace_request_failed",
+        type: error instanceof Error ? error.name : "Unknown",
+        location:
+          error instanceof Error
+            ? error.stack
+                ?.split("\n")
+                .find((line) => line.trim().startsWith("at "))
+            : undefined,
+      }),
+    );
+  }
   return NextResponse.json(
     {
       error:
@@ -405,9 +419,15 @@ function failure(error: unknown) {
 export async function GET(request: NextRequest) {
   try {
     const s = await session(request);
-    const response = NextResponse.json(await bootstrap(s), {
-      headers: { "Cache-Control": "private, no-store" },
-    });
+    const response = NextResponse.json(
+      await bootstrap(
+        s,
+        request.nextUrl.searchParams.get("view") !== "workspace",
+      ),
+      {
+        headers: { "Cache-Control": "private, no-store" },
+      },
+    );
     if (s.tokens) setSession(response, s.tokens);
     return response;
   } catch (e) {

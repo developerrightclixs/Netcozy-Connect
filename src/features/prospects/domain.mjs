@@ -46,6 +46,22 @@ export function employer(row) {
     link: url,
   };
 }
+export const manualContact = z
+  .object({
+    name: label,
+    email: z.string().trim().toLowerCase().pipe(z.email()),
+    industry: label,
+    kind: z.enum(["Employer", "Recruiter", "Job seeker"]),
+    approved: z.literal(true),
+  })
+  .transform(({ name, email, industry, kind }) => ({
+    source: "Manual",
+    external_id: email,
+    name,
+    email,
+    industry,
+    kind,
+  }));
 export function contact(row) {
   const parsed = z
     .object({

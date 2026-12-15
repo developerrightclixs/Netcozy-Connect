@@ -1,5 +1,6 @@
 ﻿import { useState } from "react";
 type Prospect = {
+  source: string;
   id: string;
   name: string;
   industry: string;
@@ -13,21 +14,26 @@ export function Prospects() {
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false),
     [query, setQuery] = useState(""),
+    [airtable, setAirtable] = useState(false),
     [mail, setMail] = useState(false),
     [page, setPage] = useState(0);
-  async function load(action: string, id?: string) {
+  async function load(action: string, id?: string, contact?: unknown) {
     setBusy(true);
     try {
       const response = await fetch("/api/prospects", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, id }),
+        body: JSON.stringify({ action, id, contact }),
       });
       const data = await response.json();
       setMessage(data.message);
       if (response.ok) {
         setRows(data.rows);
         setMail(data.mailReady);
+        setAirtable(data.airtableReady);
+        if (action === "add") {
+          setQuery("");
+        }
         setPage(0);
       }
     } catch {
@@ -56,8 +62,8 @@ export function Prospects() {
         </button>
       </div>
       <p>
-        Discover hiring employers through Arbeitnow and import invitation
-        requests from Airtable. Syncing sends no email.
+        Discover employers through Arbeitnow or add contacts who requested an
+        invitation. Saving and syncing send no email.
       </p>
       <button className="button" disabled={busy} onClick={() => load("sync")}>
         Sync sources
@@ -72,10 +78,53 @@ export function Prospects() {
           </p>
           {!mail && (
             <p className="notice">
-              Configure Airtable, Gmail and the site address to enable email
-              invitations.
+              Configure Gmail and the site address to enable email invitations.
             </p>
           )}
+          <details>
+            <summary>Add contact</summary>
+            <form
+              key={contacts}
+              onSubmit={(e) => {
+                e.preventDefault();
+                const data = new FormData(e.currentTarget);
+                void load("add", undefined, {
+                  ...Object.fromEntries(data),
+                  approved: data.has("approved"),
+                });
+              }}
+            >
+              <fieldset disabled={busy}>
+                <label>
+                  Name
+                  <input required name="name" maxLength={200} />
+                </label>
+                <label>
+                  Email
+                  <input required name="email" type="email" />
+                </label>
+                <label>
+                  Industry
+                  <input required name="industry" maxLength={200} />
+                </label>
+                <label>
+                  Role
+                  <select name="kind">
+                    <option>Employer</option>
+                    <option>Recruiter</option>
+                    <option>Job seeker</option>
+                  </select>
+                </label>
+                <label>
+                  <input type="checkbox" required name="approved" /> This person
+                  requested a Netcozy Connect invitation.
+                </label>
+                <button type="submit" className="button">
+                  Save contact
+                </button>
+              </fieldset>
+            </form>
+          </details>
           <label>
             Search prospects
             <input
@@ -104,19 +153,26 @@ export function Prospects() {
               {r.status === "ready" && (
                 <button
                   className="button secondary"
-                  disabled={busy || !mail}
+                  disabled={
+                    busy || !mail || (r.source === "Airtable" && !airtable)
+                  }
                   onClick={() => {
                     if (
                       window.confirm(
                         "Send one Netcozy Connect signup invitation to " +
                           r.email +
-                          "?",
+                          "?" +
+                          (r.source === "Manual"
+                            ? " Confirm their request is still valid."
+                            : ""),
                       )
                     )
                       void load("invite", r.id);
                   }}
                 >
-                  Send invitation
+                  {r.source === "Airtable" && !airtable
+                    ? "Reconnect Airtable to verify permission"
+                    : "Send invitation"}
                 </button>
               )}
             </article>

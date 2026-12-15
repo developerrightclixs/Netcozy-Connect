@@ -1,6 +1,6 @@
 ﻿import { useState } from "react";
 import { Prospects } from "./prospects";
-import { stages, latestConsent } from "@/features/core/domain";
+import { stages, latestConsent, isAdmin } from "@/features/core/domain";
 import type { WorkspaceData, Run } from "@/features/core/ui-types";
 import { field, Select, Empty, AuditTable } from "./ui";
 export function Pipeline({ data: d, run }: { data: WorkspaceData; run: Run }) {
@@ -56,7 +56,7 @@ export function Pipeline({ data: d, run }: { data: WorkspaceData; run: Run }) {
   );
   return (
     <>
-      {d.admin && <Prospects />}
+      {isAdmin(d.roles) && <Prospects />}
       <div className="section-heading">
         <div className="tabs">
           {["ALL", "PERSONAL", "B2B", "RECRUITMENT"].map((p) => (
