@@ -288,6 +288,22 @@ textarea {
   margin-top: 2px;
   accent-color: var(--teal);
 }
+.prospect-fields {
+  min-width: 0;
+  margin: 0 0 24px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.prospect-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  column-gap: 18px;
+}
+.prospect-fields .check input {
+  margin: 2px 0 0;
+}
 .form-grid,
 .two-col {
   display: grid;

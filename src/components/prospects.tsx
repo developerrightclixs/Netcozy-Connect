@@ -94,28 +94,30 @@ export function Prospects() {
                 });
               }}
             >
-              <fieldset disabled={busy}>
-                <label>
-                  Name
-                  <input required name="name" maxLength={200} />
-                </label>
-                <label>
-                  Email
-                  <input required name="email" type="email" />
-                </label>
-                <label>
-                  Industry
-                  <input required name="industry" maxLength={200} />
-                </label>
-                <label>
-                  Role
-                  <select name="kind">
-                    <option>Employer</option>
-                    <option>Recruiter</option>
-                    <option>Job seeker</option>
-                  </select>
-                </label>
-                <label>
+              <fieldset className="prospect-fields" disabled={busy}>
+                <div className="prospect-inputs">
+                  <label>
+                    Name
+                    <input required name="name" maxLength={200} />
+                  </label>
+                  <label>
+                    Email
+                    <input required name="email" type="email" />
+                  </label>
+                  <label>
+                    Industry
+                    <input required name="industry" maxLength={200} />
+                  </label>
+                  <label>
+                    Role
+                    <select name="kind">
+                      <option>Employer</option>
+                      <option>Recruiter</option>
+                      <option>Job seeker</option>
+                    </select>
+                  </label>
+                </div>
+                <label className="check">
                   <input type="checkbox" required name="approved" /> This person
                   requested a Netcozy Connect invitation.
                 </label>
