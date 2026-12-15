@@ -14,6 +14,7 @@ import {
 } from "@/features/real-estate/evidence.mjs";
 import type { StudioAsset } from "@/features/studio/domain";
 import { failure } from "@/features/real-estate/server-error";
+import { downloadStockPhoto } from "@/integrations/stock/pexels";
 export const runtime = "nodejs";
 export async function POST(request: NextRequest) {
   try {
@@ -36,16 +37,24 @@ export async function POST(request: NextRequest) {
     const form = await new Response(new Uint8Array(Buffer.concat(chunks)), {
       headers: { "Content-Type": request.headers.get("content-type") ?? "" },
     }).formData();
-    const label = z.string().trim().min(3).max(120).parse(form.get("label"));
+    if (form.get("acknowledge") !== "on")
+      throw new ServiceError(400, "Confirm your rights to use this image.");
+    const stock = form.has("pexels_id")
+      ? await downloadStockPhoto(form.get("pexels_id"))
+      : undefined;
+    const label = z
+      .string()
+      .trim()
+      .min(3)
+      .max(120)
+      .parse(stock?.label ?? form.get("label"));
     const rights_note = z
       .string()
       .trim()
       .min(5)
       .max(500)
-      .parse(form.get("rights_note"));
-    if (form.get("acknowledge") !== "on")
-      throw new ServiceError(400, "Confirm your rights to use this image.");
-    const file = form.get("file");
+      .parse(stock?.rights_note ?? form.get("rights_note"));
+    const file = stock?.file ?? form.get("file");
     if (
       !(file instanceof File) ||
       !["image/png", "image/jpeg"].includes(file.type)

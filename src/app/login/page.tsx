@@ -1,4 +1,13 @@
 import { AuthForm } from "@/components/auth-form";
-export default function Login() {
-  return <AuthForm />;
+export default async function Login({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  return (
+    <AuthForm
+      linkedin={process.env.LINKEDIN_SIGN_IN_ENABLED === "true"}
+      linkedinError={(await searchParams).error === "linkedin"}
+    />
+  );
 }

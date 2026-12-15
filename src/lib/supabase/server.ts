@@ -110,6 +110,18 @@ export class Supabase {
       if (path.startsWith("/auth/")) {
         const payload = await response.json().catch(() => null);
         const failure = providerAuthFailure(payload, response.status);
+        if (response.status >= 500) {
+          const id = response.headers.get("sb-request-id");
+          console.error(
+            JSON.stringify({
+              event: "supabase_auth_failure",
+              endpoint: path.split("?")[0],
+              status: response.status,
+              code: failure.code,
+              requestId: id && /^[a-f0-9-]{32,36}$/i.test(id) ? id : undefined,
+            }),
+          );
+        }
         throw new ServiceError(failure.status, failure.message, failure.code);
       }
       if (response.status === 404)

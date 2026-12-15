@@ -68,3 +68,25 @@ For signup/resend failures, inspect Supabase Auth logs for over_email_send_rate_
 For over_request_rate_limit, stop repeated attempts and follow Retry-After if supplied. The frontend never retries automatically. Its default 60-second pause when no provider retry time is supplied is a click-prevention interval, not a promise that an hourly quota has reset. Existing confirmation links/codes may still work when only email sending is limited.
 
 References: https://supabase.com/docs/guides/auth/rate-limits and https://supabase.com/docs/guides/auth/auth-smtp.
+
+## Optional free integrations
+
+- **Signup email via Gmail**. Keep custom SMTP configured in Supabase Auth with smtp.gmail.com, port 587, the sender address and a Google app password. Keep the code-only confirmation template above.
+- **LinkedIn sign-in**. Request the Sign In with LinkedIn using OpenID Connect product for your LinkedIn app. Register the Supabase provider callback shown in the Supabase dashboard with LinkedIn. Add the LinkedIn client credentials to Supabase Auth's LinkedIn (OIDC) provider and add the exact app URL `https://<app-host>/auth/linkedin` to the Supabase redirect allowlist. Set `LINKEDIN_SIGN_IN_ENABLED=true` in the app environment and verify sign-in on the deployed origin. Supabase handles account linking and supplies a confirmed email to the app. [Supabase LinkedIn setup](https://supabase.com/docs/guides/auth/social-sign-in/auth-linkedin)
+- **Pexels in LI3K Studio**. Set the server-only `PEXELS_API_KEY` and use Media library to search photos and videos. Photo import uses the existing private image bucket and preserves the source and photographer in the rights note. Video results open the original Pexels page. [Pexels API key availability](https://help.pexels.com/hc/en-us/articles/900004904026-How-do-I-get-an-API-key)
+
+## People onboarding
+
+Apply Supabase migration 202612150011_prospects.sql after the existing migrations. Set SUPABASE_SERVICE_ROLE_KEY to the server-only service role JWT for this project. Never expose it in client variables. Set a random CRON_SECRET of at least 32 bytes in Vercel. The daily production cron runs at 06:00 UTC and only imports data. Admins can also open Pipeline > People onboarding > Sync sources.
+
+Arbeitnow supplies public job openings without a key. The importer keeps one sample opening per normalized employer name and estimates industry from the title and company. It reads up to 500 listings per run. Names may overlap and links may expire. Employer records never receive email.
+
+For individual leads, connect a dedicated Airtable table using AIRTABLE_BASE_ID, AIRTABLE_TABLE_ID and a read-only AIRTABLE_TOKEN scoped to that base with data.records:read. Use an Airtable form or an existing authorized intake workflow. Create these exact fields:
+
+- Name, Email and Industry are required text values.
+- Role is one of Employer, Recruiter or Job seeker.
+- Invite is a checkbox for an explicit request to receive a Netcozy Connect signup invitation. Leave it unchecked by default.
+
+Only the first 500 checked rows are read per sync. The pilot stores up to 500 unique contacts and 500 separate employer records in total. Sync is additive. Removing a row or clearing Invite blocks a future send during the live permission check but does not erase the stored copy. Handle deletion requests in nc_private.prospects as well as the source.
+
+Set APP_BASE_URL to the production HTTPS origin, INVITE_FROM to the full Gmail sender address and GMAIL_APP_PASSWORD to its Google app password in the private Next.js environment. Supabase Auth does not expose its SMTP password to the app. Restart the server after editing .env. Invitations use Gmail over TLS on port 465. Admins confirm each email individually. Sent means accepted by Gmail. Check provider logs for delivery. Investigate sending or review records before any manual recovery. Never reset a send lock unless non-delivery is established. Registration and onboarding status are matched by confirmed account email each time the admin refreshes. No account is created by import.

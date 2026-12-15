@@ -3,7 +3,15 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import { Brand } from "./brand";
-export function AuthForm({ signup = false }: { signup?: boolean }) {
+export function AuthForm({
+  signup = false,
+  linkedin = false,
+  linkedinError = false,
+}: {
+  signup?: boolean;
+  linkedin?: boolean;
+  linkedinError?: boolean;
+}) {
   const router = useRouter();
   const inFlight = useRef(false);
   const codeInput = useRef<HTMLInputElement>(null);
@@ -34,7 +42,30 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
 
   const [busy, setBusy] = useState(false),
     [message, setMessage] = useState(""),
-    [error, setError] = useState("");
+    [error, setError] = useState(
+      linkedinError
+        ? "LinkedIn sign-in could not be completed. Please try again."
+        : "",
+    );
+  async function startLinkedIn() {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/auth/linkedin", { method: "POST" });
+      if (response.ok) {
+        const { url } = await response.json();
+        window.location.assign(url);
+        return;
+      }
+    } catch {
+      // Keep password and verification-code sign-in available after failure.
+    }
+    setError("LinkedIn sign-in could not be started. Please try again.");
+    inFlight.current = false;
+    setBusy(false);
+  }
   async function submit(action: string, form: HTMLFormElement) {
     if (
       inFlight.current ||
@@ -232,6 +263,16 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
                 <span>✧</span>
               </button>
             </form>
+          )}
+          {linkedin && !verificationEmail && (
+            <button
+              type="button"
+              className="button secondary full"
+              disabled={busy}
+              onClick={() => void startLinkedIn()}
+            >
+              Continue with LinkedIn
+            </button>
           )}
           <p className="muted">
             {signup ? "Already have an account?" : "New to Netcozy?"}{" "}

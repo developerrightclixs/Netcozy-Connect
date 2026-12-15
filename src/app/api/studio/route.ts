@@ -60,6 +60,7 @@ export async function GET(request: NextRequest) {
         usage,
         metrics,
         assets,
+        stockEnabled: Boolean(process.env.PEXELS_API_KEY?.trim()),
         providers: studioProviders,
       },
       { headers: { "Cache-Control": "private, no-store" } },

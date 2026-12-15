@@ -1,6 +1,40 @@
 // Only documented codes are reflected back; provider messages may contain private data.
 export function providerAuthFailure(payload, status) {
-  const candidate = payload?.code ?? payload?.error_code;
+  const candidate =
+    typeof payload?.code === "string" ? payload.code : payload?.error_code;
+  if (status >= 500) {
+    const detail = [
+      payload?.msg,
+      payload?.message,
+      payload?.error_description,
+    ].filter((value) => typeof value === "string");
+    if (
+      detail.some((v) =>
+        /^error sending (confirmation|recovery|magic link|invite|otp) (email|mail)\b/i.test(
+          v,
+        ),
+      )
+    )
+      return {
+        status: 503,
+        code: "AUTH_EMAIL_DELIVERY",
+        message:
+          "Supabase could not send the email. Check the SMTP settings and email template in Supabase Auth.",
+      };
+    if (
+      detail.some((v) =>
+        /^database error (saving new user|updating user|querying schema|finding user|granting user)\b/i.test(
+          v,
+        ),
+      )
+    )
+      return {
+        status: 503,
+        code: "AUTH_DATABASE",
+        message:
+          "Supabase reported a database error. Check the Auth and Postgres logs for the failing query or trigger.",
+      };
+  }
   const messages = {
     email_address_not_authorized:
       "Supabase cannot send confirmation emails to this address with its default email service. Configure custom SMTP in Supabase Auth, then try again.",

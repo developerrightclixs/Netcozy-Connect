@@ -80,6 +80,7 @@ export type StudioAsset = {
   rights_note: string;
 };
 export type StudioData = {
+  stockEnabled: boolean;
   brand: Brand | null;
   creatives: Creative[];
   pending: Creative[];

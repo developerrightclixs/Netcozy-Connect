@@ -168,7 +168,10 @@ async function bootstrap(s: Session) {
     weights: weights.success ? weights.data : defaultWeights,
     providers: {
       identity: "DEMO",
-      linkedin: "BLOCKED",
+      linkedin:
+        process.env.LINKEDIN_SIGN_IN_ENABLED === "true"
+          ? "CONFIGURED"
+          : "BLOCKED",
       socialSending: "NOT IMPLEMENTED",
       sms: "BLOCKED",
       whatsapp: "BLOCKED",

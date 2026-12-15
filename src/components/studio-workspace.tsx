@@ -6,6 +6,7 @@ import { WorkspaceLoader } from "./workspace-loader";
 import { Empty, field } from "./ui";
 import { BrandForm, CreativeForm, ReviewForm, AssetLink } from "./studio-forms";
 import { Reports } from "./studio-reports";
+import { StockSearch } from "./studio-stock";
 type Run = (action: string, data: unknown) => Promise<unknown>;
 async function fetchStudio(): Promise<StudioData | null> {
   const r = await fetch("/api/studio", { cache: "no-store" });
@@ -304,6 +305,7 @@ export function StudioWorkspace() {
         {tab === "Media library" && (
           <section className="panel">
             <h2>Your private media library</h2>
+            {data.stockEnabled && <StockSearch run={run} />}
             <p className="muted">
               Upload PNG or JPEG images up to 2 MB. Files are private and
               immutable. Uploaded files are not malware-scanned. Video uploads

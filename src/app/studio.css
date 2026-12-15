@@ -83,6 +83,12 @@
   display: grid;
   gap: 15px;
 }
+.studio-stock-preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
 .studio-workspace fieldset > .panel {
   margin-bottom: 22px;
 }

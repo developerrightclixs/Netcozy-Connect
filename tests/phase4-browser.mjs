@@ -7,6 +7,8 @@ const base = "http://127.0.0.1:3104",
 const app = spawn(
   process.execPath,
   [
+    "--import",
+    "./tests/fixtures/free-providers.mjs",
     "node_modules/next/dist/bin/next",
     "start",
     "-p",
@@ -20,6 +22,8 @@ const app = spawn(
       SUPABASE_URL: "http://127.0.0.1:4878",
       SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test_fixture",
       APP_BASE_URL: base,
+      LINKEDIN_SIGN_IN_ENABLED: "true",
+      PEXELS_API_KEY: "fixture-pexels",
       NODE_ENV: "production",
     },
     stdio: ["ignore", "pipe", "pipe"],
@@ -100,6 +104,33 @@ try {
     } catch {}
     await new Promise((r) => setTimeout(r, 200));
   }
+  const rejected = await fetch(base + "/auth/linkedin", {
+    method: "POST",
+    headers: { Origin: "https://other.example" },
+  });
+  assert.equal(rejected.status, 403);
+  const started = await fetch(base + "/auth/linkedin", {
+    method: "POST",
+    headers: { Origin: base },
+  });
+  assert.equal(started.status, 200);
+  const authorization = new URL((await started.json()).url);
+  assert.equal(authorization.searchParams.get("provider"), "linkedin_oidc");
+  assert.equal(
+    authorization.searchParams.get("redirect_to"),
+    base + "/auth/linkedin",
+  );
+  const code = authorization.searchParams.get("code_challenge");
+  const callback = await fetch(base + "/auth/linkedin?code=" + code, {
+    headers: { Cookie: started.headers.get("set-cookie").split(";")[0] },
+    redirect: "manual",
+  });
+  assert.equal(callback.headers.get("location"), base + "/dashboard");
+  assert.match(callback.headers.get("set-cookie"), /nc-access=fixture-access/);
+  assert.equal(
+    (await fetch(base + "/api/studio/stock?q=coast&kind=photo")).status,
+    401,
+  );
   browser = await chromium.launch({ channel: "chrome", headless: true });
   const owner = (page = await account("studio-owner@example.test")),
     reviewer = await account("studio-reviewer@example.test"),
@@ -147,6 +178,37 @@ try {
   );
   // Actual multipart UI upload, signature validation, private signed access and ownership.
   await tab(owner, "Media library");
+  await owner.getByText("Find stock media on Pexels").click();
+  await owner.getByLabel("Search terms").fill("lighthouse");
+  await owner.getByRole("button", { name: "Search Pexels" }).click();
+  await owner
+    .getByRole("link", { name: /Fixture Photographer on Pexels/ })
+    .waitFor();
+  await owner.getByLabel("I can use this photo").check();
+  await owner.getByRole("button", { name: "Import photo" }).click();
+  await saved(owner);
+  const stock = (await state(owner)).assets.find(
+    (asset) => asset.label === "Coastal lighthouse",
+  );
+  assert.equal(stock.status, "UPLOADED_UNSCANNED");
+  assert.match(
+    stock.rights_note,
+    /Fixture Photographer.*www\.pexels\.com\/photo\/42/,
+  );
+  await owner.getByLabel("Media type").selectOption("video");
+  await owner.getByRole("button", { name: "Search Pexels" }).click();
+  const video = owner.getByRole("link", {
+    name: /Fixture Videographer on Pexels/,
+  });
+  await video.waitFor();
+  assert.equal(
+    await video.getAttribute("href"),
+    "https://www.pexels.com/video/43/",
+  );
+  assert.equal(
+    await owner.getByRole("button", { name: "Import photo" }).count(),
+    0,
+  );
   await owner.getByLabel("Image label").fill("Authorized demo artwork");
   await owner
     .getByLabel("Usage rights / source note")
@@ -175,6 +237,7 @@ try {
   );
   await owner
     .getByRole("button", { name: "Prepare private image link" })
+    .first()
     .click();
   const assetLink = owner.getByRole("link", { name: "Open private image" });
   await assetLink.waitFor();

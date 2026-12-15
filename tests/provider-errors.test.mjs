@@ -39,3 +39,27 @@ test("unknown provider payloads are redacted and server errors remain server err
     "AUTH_INVALID_CREDENTIALS",
   );
 });
+
+test("classifies redacted Supabase 500 responses and legacy numeric codes", () => {
+  for (const [msg, code] of [
+    ["Database error saving new user", "AUTH_DATABASE"],
+    ["Error sending confirmation email", "AUTH_EMAIL_DELIVERY"],
+  ]) {
+    const result = providerAuthFailure(
+      {
+        code: 500,
+        error_code: "unexpected_failure",
+        msg: msg + ": private@example.org",
+      },
+      500,
+    );
+    assert.equal(result.code, code);
+    assert.equal(result.status, 503);
+    assert.doesNotMatch(JSON.stringify(result), /private@example/);
+  }
+  assert.equal(
+    providerAuthFailure({ code: 400, error_code: "email_not_confirmed" }, 400)
+      .code,
+    "AUTH_EMAIL_NOT_CONFIRMED",
+  );
+});
