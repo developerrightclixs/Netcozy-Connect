@@ -45,6 +45,7 @@ test("private prospects, idempotent imports, send lock and registration", async 
       "202611100001_shared_core",
       "202612150011_prospects",
       "202612150012_manual_contacts",
+      "202612220013_sales_prospects",
     ])
       await db.exec(
         (
@@ -104,6 +105,70 @@ test("private prospects, idempotent imports, send lock and registration", async 
     const saved = (await call("list")).find((r) => r.source === "Manual");
     assert.equal((await call("claim", [], saved.id)).email, manual.email);
     assert.equal(await call("claim", [], saved.id), null);
+    // Sales reps: own contacts only, Manual only, no access to others' rows.
+    const [repA, repB] = [crypto.randomUUID(), crypto.randomUUID()];
+    await db.exec(
+      "reset role;insert into auth.users values('" +
+        repA +
+        "','a@sales.test',now()),('" +
+        repB +
+        "','b@sales.test',now());set role service_role",
+    );
+    const scoped = async (action, items, id, actor, cap = 400) =>
+      (
+        await db.query("select nc_prospects($1,$2,$3,$4,$5) as data", [
+          action,
+          JSON.stringify(items ?? []),
+          id ?? null,
+          actor,
+          cap,
+        ])
+      ).rows[0].data;
+    const lead = manualContact.parse({
+      name: "Kim",
+      kind: "Employer",
+      industry: "Yachts",
+      email: "kim@example.org",
+      approved: true,
+    });
+    const otherJob = employer({
+      company_name: "Other",
+      title: "Broker",
+      url: "https://www.arbeitnow.com/jobs/2",
+    });
+    assert.equal(await scoped("import", [lead, otherJob], null, repA), 1);
+    assert.equal(await scoped("import", [lead], null, repB), 0);
+    const mine = await scoped("list", [], null, repA);
+    assert.deepEqual(
+      mine.map((r) => [r.email, r.added_by]),
+      [["kim@example.org", "a@sales.test"]],
+    );
+    assert.deepEqual(await scoped("list", [], null, repB), []);
+    assert.equal(
+      (await call("list")).find((r) => r.email === "kim@example.org").added_by,
+      "a@sales.test",
+    );
+    assert.equal(await scoped("claim", [], mine[0].id, repB), null);
+    assert.equal(await scoped("claim", [], saved.id, repA), null);
+    assert.equal(await scoped("claim", [], mine[0].id, repA, 2), "limit");
+    assert.equal(
+      (await scoped("claim", [], mine[0].id, repA, 3)).email,
+      "kim@example.org",
+    );
+    assert.equal(await scoped("sent", [], mine[0].id, repB), null);
+    assert.equal(await scoped("sent", [], mine[0].id, repA), mine[0].id);
+    await db.exec(
+      "reset role;delete from auth.users where id='" +
+        repA +
+        "';set role service_role",
+    );
+    assert.equal(
+      (await call("list")).find((r) => r.email === "kim@example.org").owner_id,
+      null,
+    );
+    await db.exec(
+      "reset role;insert into nc_roles values('" + repB + "','SALES')",
+    );
     await db.exec("update nc_profiles set onboarding_complete=true");
     assert.equal(
       (await call("list")).find((r) => r.email === person.email).status,

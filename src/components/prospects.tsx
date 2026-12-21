@@ -8,8 +8,9 @@ type Prospect = {
   email: string | null;
   link: string | null;
   status: string;
+  added_by: string | null;
 };
-export function Prospects() {
+export function Prospects({ admin }: { admin: boolean }) {
   const [rows, setRows] = useState<Prospect[] | null>(null),
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false),
@@ -43,7 +44,7 @@ export function Prospects() {
     }
   }
   const filtered = (rows ?? []).filter((row) =>
-    [row.name, row.email, row.industry, row.kind, row.status]
+    [row.name, row.email, row.industry, row.kind, row.status, row.added_by]
       .join(" ")
       .toLowerCase()
       .includes(query.trim().toLowerCase()),
@@ -62,12 +63,15 @@ export function Prospects() {
         </button>
       </div>
       <p>
-        Discover employers through Arbeitnow or add contacts who requested an
-        invitation. Saving and syncing send no email.
+        {!admin
+          ? "Add contacts who requested an invitation and invite them. You see only the contacts you added. Saving sends no email."
+          : "Discover employers through Arbeitnow or add contacts who requested an invitation. Saving and syncing send no email."}
       </p>
-      <button className="button" disabled={busy} onClick={() => load("sync")}>
-        Sync sources
-      </button>
+      {admin && (
+        <button className="button" disabled={busy} onClick={() => load("sync")}>
+          Sync sources
+        </button>
+      )}
       <p role="status">{busy ? "Working…" : message}</p>
       {rows && (
         <>
@@ -131,7 +135,11 @@ export function Prospects() {
             Search prospects
             <input
               type="search"
-              placeholder="Name, industry, role or status"
+              placeholder={
+                admin
+                  ? "Name, industry, role, status or sales rep"
+                  : "Name, industry, role or status"
+              }
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
@@ -144,6 +152,7 @@ export function Prospects() {
               <h3>{r.name}</h3>
               <p>
                 {r.kind} · {r.industry} · <strong>{r.status}</strong>
+                {admin && <> · Added by {r.added_by ?? "company"}</>}
               </p>
               {r.link ? (
                 <a href={r.link} target="_blank" rel="noopener noreferrer">

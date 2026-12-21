@@ -33,7 +33,16 @@ async function read(url: string, init: RequestInit = {}) {
   if (!response.ok) throw new Error("Provider unavailable");
   return response.json();
 }
-async function rpc(action: string, target?: string, items?: unknown[]) {
+function dailyCap() {
+  const cap = Number(process.env.INVITE_DAILY_CAP || 400);
+  return Number.isInteger(cap) && cap > 0 ? cap : 400;
+}
+async function rpc(
+  action: string,
+  target?: string,
+  items?: unknown[],
+  actor: string | null = null,
+) {
   const key = required("SUPABASE_SERVICE_ROLE_KEY");
   return read(supabaseConfig().url + "/rest/v1/rpc/nc_prospects", {
     method: "POST",
@@ -42,7 +51,13 @@ async function rpc(action: string, target?: string, items?: unknown[]) {
       Authorization: "Bearer " + key,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ action, target, items }),
+    body: JSON.stringify({
+      action,
+      target,
+      items,
+      actor,
+      daily_cap: dailyCap(),
+    }),
   });
 }
 function airtableReady() {
@@ -104,11 +119,16 @@ async function sync() {
     .join(" · ");
   return { message, failed: results.some((r) => r.status === "rejected") };
 }
-async function invite(id: string) {
+async function invite(id: string, actor: string | null) {
   const from = required("INVITE_FROM"),
     password = required("GMAIL_APP_PASSWORD"),
     origin = applicationOrigin(required("APP_BASE_URL"));
-  const row = await rpc("claim", id);
+  const row = await rpc("claim", id, undefined, actor);
+  if (row === "limit")
+    throw new ServiceError(
+      429,
+      "Daily invitation limit reached. Try again tomorrow.",
+    );
   if (!row) throw new ServiceError(409, "This contact is no longer eligible.");
   let attempted = false;
   try {
@@ -125,10 +145,10 @@ async function invite(id: string) {
       );
     attempted = true;
     await sendInvitation({ from, password, to: current.email, origin });
-    await rpc("sent", id);
+    await rpc("sent", id, undefined, actor);
     return "Invitation accepted by Gmail.";
   } catch (error) {
-    await rpc(attempted ? "review" : "release", id);
+    await rpc(attempted ? "review" : "release", id, undefined, actor);
     if (error instanceof ServiceError) throw error;
     throw new ServiceError(
       502,
@@ -171,8 +191,12 @@ export async function POST(req: NextRequest) {
       "roles",
       "user_id=eq." + s.user.id,
     );
-    if (!isAdmin(roles.map((r) => r.role)))
-      throw new ServiceError(403, "Admins only.");
+    const assigned = roles.map((r) => r.role),
+      admin = isAdmin(assigned);
+    if (!admin && !assigned.includes("SALES"))
+      throw new ServiceError(403, "Admins and sales team only.");
+    // Sales reps work only with their own contacts; admins see everything.
+    const actor = admin ? null : s.user.id;
     const body = z
       .discriminatedUnion("action", [
         z.object({ action: z.literal("add"), contact: manualContact }),
@@ -183,18 +207,23 @@ export async function POST(req: NextRequest) {
     if (!body.success) throw new ServiceError(400, "Invalid action.");
     required("SUPABASE_SERVICE_ROLE_KEY");
     const action = body.data;
+    if (action.action === "sync" && !admin)
+      throw new ServiceError(403, "Only admins can sync sources.");
     const message =
       action.action === "add"
-        ? (await rpc("import", undefined, [action.contact]))
+        ? (await rpc("import", undefined, [action.contact], actor))
           ? "Contact saved. No email sent."
-          : "Contact already exists, is registered or the 500 manual contact limit was reached."
+          : admin
+            ? "Contact already exists, is registered or the 500 manual contact limit was reached."
+            : "Contact already exists, is registered or your limit of 500 contacts per 7 days was reached."
         : action.action === "sync"
           ? (await sync()).message
           : action.action === "invite"
-            ? await invite(action.id)
+            ? await invite(action.id, actor)
             : "";
     const response = NextResponse.json({
-      rows: await rpc("list"),
+      rows: await rpc("list", undefined, undefined, actor),
+      admin,
       message,
       mailReady: Boolean(
         process.env.GMAIL_APP_PASSWORD &&
