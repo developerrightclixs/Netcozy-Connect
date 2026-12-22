@@ -25,6 +25,7 @@ export const roles = [
   "PARTNER_COMPANY",
   "ORGANIZER",
   "SALES",
+  "MANAGER",
   "ADMIN",
   "SUPER_ADMIN",
 ] as const;
@@ -160,7 +161,11 @@ export function renderTemplate(
 export function isAdmin(assigned: string[]) {
   return assigned.includes("ADMIN") || assigned.includes("SUPER_ADMIN");
 }
-/** Prospect tools: admins see every prospect, SALES only their own. */
+/** Company-wide prospect access. MANAGER gets this without being an admin. */
+export function canManageProspects(assigned: string[]) {
+  return isAdmin(assigned) || assigned.includes("MANAGER");
+}
+/** Prospect tools: admins and managers see every prospect, SALES only their own. */
 export function canProspect(assigned: string[]) {
-  return isAdmin(assigned) || assigned.includes("SALES");
+  return canManageProspects(assigned) || assigned.includes("SALES");
 }

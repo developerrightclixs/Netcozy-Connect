@@ -10,7 +10,7 @@ type Prospect = {
   status: string;
   added_by: string | null;
 };
-export function Prospects({ admin }: { admin: boolean }) {
+export function Prospects({ manager }: { manager: boolean }) {
   const [rows, setRows] = useState<Prospect[] | null>(null),
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false),
@@ -63,11 +63,11 @@ export function Prospects({ admin }: { admin: boolean }) {
         </button>
       </div>
       <p>
-        {!admin
+        {!manager
           ? "Add contacts who requested an invitation and invite them. You see only the contacts you added. Saving sends no email."
           : "Discover employers through Arbeitnow or add contacts who requested an invitation. Saving and syncing send no email."}
       </p>
-      {admin && (
+      {manager && (
         <button className="button" disabled={busy} onClick={() => load("sync")}>
           Sync sources
         </button>
@@ -136,7 +136,7 @@ export function Prospects({ admin }: { admin: boolean }) {
             <input
               type="search"
               placeholder={
-                admin
+                manager
                   ? "Name, industry, role, status or sales rep"
                   : "Name, industry, role or status"
               }
@@ -152,7 +152,7 @@ export function Prospects({ admin }: { admin: boolean }) {
               <h3>{r.name}</h3>
               <p>
                 {r.kind} · {r.industry} · <strong>{r.status}</strong>
-                {admin && <> · Added by {r.added_by ?? "company"}</>}
+                {manager && <> · Added by {r.added_by ?? "company"}</>}
               </p>
               {r.link ? (
                 <a href={r.link} target="_blank" rel="noopener noreferrer">

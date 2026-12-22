@@ -46,6 +46,7 @@ test("private prospects, idempotent imports, send lock and registration", async 
       "202612150011_prospects",
       "202612150012_manual_contacts",
       "202612220013_sales_prospects",
+      "202612220014_manager_role",
     ])
       await db.exec(
         (
@@ -168,6 +169,22 @@ test("private prospects, idempotent imports, send lock and registration", async 
     );
     await db.exec(
       "reset role;insert into nc_roles values('" + repB + "','SALES')",
+    );
+    // Managers hold a valid role but never pass the database admin check.
+    await db.exec(
+      "insert into nc_roles values('" +
+        repB +
+        "','MANAGER');create or replace function auth.uid() returns uuid language sql as $$select '" +
+        repB +
+        "'::uuid$$",
+    );
+    assert.equal(
+      (await db.query("select nc_private.is_admin() as ok")).rows[0].ok,
+      false,
+    );
+    await assert.rejects(
+      db.query("select nc_assign_role($1,'ADMIN',false)", [repB]),
+      /Super admin required/,
     );
     await db.exec("update nc_profiles set onboarding_complete=true");
     assert.equal(

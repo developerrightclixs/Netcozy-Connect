@@ -10,5 +10,6 @@ Apply the versioned SQL files in order using the authorized development project'
 - 202611120010_studio_assets.sql: private PNG/JPEG library, immutable object registration and review-invalidating attachment. See PHASE4_SETUP.md for prerequisites and hosted acceptance.
 - 202612150011_prospects.sql / 202612150012_manual_contacts.sql: private prospect pool (Arbeitnow, Airtable, manual contacts) and invitation send lock.
 - 202612220013_sales_prospects.sql: SALES role (limited back-office access granted/revoked only by SUPER_ADMIN), per-prospect owner, sales reps see and invite only their own manual contacts (500 per rep per 7 days), deleted reps' prospects return to the company pool, global rolling-24h invitation cap (INVITE_DAILY_CAP, default 400).
+- 202612220014_manager_role.sql: MANAGER role: company-wide People onboarding (view, add, sync, invite) without Administration access; granted/revoked only by SUPER_ADMIN.
 
 No production reset or destructive migration is provided. Never edit an already applied migration; introduce a new version. Future exposed tables must have appropriate grants and tested row-level security. No identity photographs or documents are collected by this phase.

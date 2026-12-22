@@ -6,6 +6,9 @@ import {
   latestConsent,
   canDeliver,
   renderTemplate,
+  canProspect,
+  canManageProspects,
+  isAdmin,
 } from "../src/features/core/domain.ts";
 const goal = {
   id: "goal",
@@ -111,3 +114,18 @@ test("template rendering only fills supported merge fields", () =>
     }),
     "Hi Alex, Find testers / {{unknown}}",
   ));
+test("managers get company-wide onboarding but not administration", () => {
+  assert.deepEqual(
+    [["MEMBER"], ["SALES"], ["MANAGER"], ["ADMIN"]].map((r) => [
+      canProspect(r),
+      canManageProspects(r),
+      isAdmin(r),
+    ]),
+    [
+      [false, false, false],
+      [true, false, false],
+      [true, true, false],
+      [true, true, true],
+    ],
+  );
+});

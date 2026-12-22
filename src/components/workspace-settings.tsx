@@ -4,7 +4,7 @@ import {
   stages,
   latestConsent,
   canProspect,
-  isAdmin,
+  canManageProspects,
 } from "@/features/core/domain";
 import type { WorkspaceData, Run } from "@/features/core/ui-types";
 import { field, Select, Empty, AuditTable } from "./ui";
@@ -61,7 +61,9 @@ export function Pipeline({ data: d, run }: { data: WorkspaceData; run: Run }) {
   );
   return (
     <>
-      {canProspect(d.roles) && <Prospects admin={isAdmin(d.roles)} />}
+      {canProspect(d.roles) && (
+        <Prospects manager={canManageProspects(d.roles)} />
+      )}
       <div className="section-heading">
         <div className="tabs">
           {["ALL", "PERSONAL", "B2B", "RECRUITMENT"].map((p) => (

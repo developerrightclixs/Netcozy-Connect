@@ -8,7 +8,7 @@ import {
   ServiceError,
 } from "@/lib/supabase/server";
 import { supabaseConfig, applicationOrigin } from "@/lib/env.mjs";
-import { isAdmin } from "@/features/core/domain";
+import { canManageProspects, canProspect } from "@/features/core/domain";
 import {
   contact,
   employer,
@@ -192,11 +192,11 @@ export async function POST(req: NextRequest) {
       "user_id=eq." + s.user.id,
     );
     const assigned = roles.map((r) => r.role),
-      admin = isAdmin(assigned);
-    if (!admin && !assigned.includes("SALES"))
-      throw new ServiceError(403, "Admins and sales team only.");
-    // Sales reps work only with their own contacts; admins see everything.
-    const actor = admin ? null : s.user.id;
+      manager = canManageProspects(assigned);
+    if (!canProspect(assigned))
+      throw new ServiceError(403, "Admins, managers and sales team only.");
+    // Sales reps work only with their own contacts; admins and managers see all.
+    const actor = manager ? null : s.user.id;
     const body = z
       .discriminatedUnion("action", [
         z.object({ action: z.literal("add"), contact: manualContact }),
@@ -207,13 +207,13 @@ export async function POST(req: NextRequest) {
     if (!body.success) throw new ServiceError(400, "Invalid action.");
     required("SUPABASE_SERVICE_ROLE_KEY");
     const action = body.data;
-    if (action.action === "sync" && !admin)
-      throw new ServiceError(403, "Only admins can sync sources.");
+    if (action.action === "sync" && !manager)
+      throw new ServiceError(403, "Only admins and managers can sync sources.");
     const message =
       action.action === "add"
         ? (await rpc("import", undefined, [action.contact], actor))
           ? "Contact saved. No email sent."
-          : admin
+          : manager
             ? "Contact already exists, is registered or the 500 manual contact limit was reached."
             : "Contact already exists, is registered or your limit of 500 contacts per 7 days was reached."
         : action.action === "sync"
@@ -223,7 +223,6 @@ export async function POST(req: NextRequest) {
             : "";
     const response = NextResponse.json({
       rows: await rpc("list", undefined, undefined, actor),
-      admin,
       message,
       mailReady: Boolean(
         process.env.GMAIL_APP_PASSWORD &&
