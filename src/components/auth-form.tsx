@@ -2,17 +2,30 @@
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
+import { purposes } from "@/features/credits/purposes";
 import { Brand } from "./brand";
 export function AuthForm({
   signup = false,
+  referral,
+  purpose,
   linkedin = false,
   linkedinError = false,
 }: {
   signup?: boolean;
+  referral?: string;
+  purpose?: string;
   linkedin?: boolean;
   linkedinError?: boolean;
 }) {
   const router = useRouter();
+  useEffect(() => {
+    // Kept until onboarding so LinkedIn signups are credited too.
+    if (!referral) return;
+    const keep = (name: string, value = "") =>
+      (document.cookie = `${name}=${value}; path=/; max-age=${value ? 2592000 : 0}; samesite=lax`);
+    keep("nc-ref", referral);
+    keep("nc-for", purpose);
+  }, [referral, purpose]);
   const inFlight = useRef(false);
   const codeInput = useRef<HTMLInputElement>(null);
   const [verificationEmail, setVerificationEmail] = useState<string | null>(
@@ -127,7 +140,7 @@ export function AuthForm({
       }
 
       if (action === "login" || action === "verify") {
-        router.replace("/dashboard");
+        router.replace(purpose ? "/onboarding" : "/dashboard");
         return;
       }
       setMessage(result.message ?? "Saved.");
@@ -174,6 +187,12 @@ export function AuthForm({
                 ? "Start with your email. Build connections around what matters."
                 : "Sign in to your personal workspace."}
           </p>
+          {signup && purpose && (
+            <p className="notice">
+              You were invited for {purposes[purpose].label.toLowerCase()}. We
+              will set up your profile for it.
+            </p>
+          )}
           {error && (
             <div className="notice error" role="alert">
               {error}

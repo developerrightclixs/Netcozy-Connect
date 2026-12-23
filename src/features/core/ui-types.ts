@@ -74,6 +74,7 @@ export type WorkspaceData = {
   user: { id: string; email: string };
   roles: string[];
   profile: Profile | null;
+  purpose: string | null;
   goals: Goal[];
   consents: Consent[];
   identity: Identity[];

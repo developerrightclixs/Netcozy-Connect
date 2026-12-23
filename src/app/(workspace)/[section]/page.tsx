@@ -19,6 +19,7 @@ export default async function WorkspacePage({
       "events",
       "li3k-studio",
       "studies",
+      "credits",
       "settings",
       "admin",
     ].includes(section)

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState } from "react";
 import { industries, intents } from "@/features/core/domain";
+import { purposes } from "@/features/credits/purposes";
 import type { WorkspaceData, Run } from "@/features/core/ui-types";
 import { field, skills, Select } from "./ui";
 export function ProfileGoals({
@@ -17,8 +18,11 @@ export function ProfileGoals({
   const router = useRouter();
   const [step, setStep] = useState(d.profile?.onboarding_complete ? 3 : 1);
   const [goalId] = useState(() => crypto.randomUUID());
-  const [industry, setIndustry] = useState("talent"),
-    [intent, setIntent] = useState("hire");
+  const [purpose] = useState(() => (d.purpose ? purposes[d.purpose] : null));
+  const [industry, setIndustry] = useState<string>(
+      purpose?.industry ?? "talent",
+    ),
+    [intent, setIntent] = useState<string>(purpose?.intent ?? "hire");
   const defaults: Record<string, string> = {
     hire: "work",
     work: "hire",
@@ -54,6 +58,12 @@ export function ProfileGoals({
               Choose a direction to begin. You can add more goals to this
               account later.
             </p>
+            {purpose && (
+              <p className="notice">
+                You were invited for {purpose.label.toLowerCase()}, so we filled
+                this in for you. You can change it.
+              </p>
+            )}
             <label>
               Industry
               <select
@@ -143,7 +153,7 @@ export function ProfileGoals({
                     matching_consent: f.get("matching_consent") === "on",
                   })
                 ) {
-                  router.replace("/dashboard");
+                  router.replace(purpose?.path ?? "/dashboard");
                 }
               }}
             >
@@ -207,6 +217,7 @@ export function ProfileGoals({
                       minLength={3}
                       maxLength={160}
                       placeholder="Find product testers for my next release"
+                      defaultValue={purpose?.goal}
                     />
                   </label>
                   <Select

@@ -1,6 +1,7 @@
 ﻿import { roles } from "@/features/core/domain";
 import type { WorkspaceData, Run } from "@/features/core/ui-types";
 import { field, Select, Empty, AuditTable } from "./ui";
+import { CreditAdmin } from "./credits";
 import { OperationsReadiness } from "./operations-readiness";
 export function Admin({ data: d, run }: { data: WorkspaceData; run: Run }) {
   if (!d.admin)
@@ -111,6 +112,7 @@ export function Admin({ data: d, run }: { data: WorkspaceData; run: Run }) {
           </form>
         )}
       </section>
+      <CreditAdmin />
       <section className="panel">
         <h2>Identity review</h2>
         <p className="muted">

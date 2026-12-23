@@ -37,6 +37,7 @@ export function NavIcon({ name }: { name: string }) {
     events: "M4 5h16v16H4zM8 2v6M16 2v6M4 10h16",
     "li3k-studio": "M4 4h16v16H4zM4 15l5-5 4 4 3-3 4 4M15 7h1",
     studies: "M8 3h8v4H8zM8 5H5v16h14V5h-3M8 12h8M8 16h8",
+    credits: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M15 9a4 4 0 1 0 0 6",
     settings:
       "M4 4v6M4 14v6M12 4v10M12 18v2M20 4v2M20 10v10M1 10h6M9 14h6M17 6h6",
     admin: "M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6zM9 12l2 2 4-4",

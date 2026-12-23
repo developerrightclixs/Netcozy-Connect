@@ -117,3 +117,11 @@ Phase 1 implementation is prepared and locally exercised; it is not declared ful
 
 - [x] Public ClinicalTrials.gov search with study titles, registry statuses and source links.
 - [x] Available to signed-in workspace users without a paid API subscription.
+
+## Credits, referrals and partner links - 2026-12-24
+
+- [x] Referral links, one reward per confirmed and onboarded member, credit balance and history.
+- [x] Per-user daily invitation limit with credit-bought extras; admin-set rewards and limits.
+- [x] Partner links on published listings with admin approval and visit counts.
+- [ ] Apply migration 202612240015 to the hosted project, then deploy.
+- [ ] Chatbot allowance, hiring with credits and payouts.

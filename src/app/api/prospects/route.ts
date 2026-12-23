@@ -37,27 +37,38 @@ function dailyCap() {
   const cap = Number(process.env.INVITE_DAILY_CAP || 400);
   return Number.isInteger(cap) && cap > 0 ? cap : 400;
 }
-async function rpc(
-  action: string,
-  target?: string,
-  items?: unknown[],
-  actor: string | null = null,
-) {
+async function serviceRpc(name: string, body: unknown) {
   const key = required("SUPABASE_SERVICE_ROLE_KEY");
-  return read(supabaseConfig().url + "/rest/v1/rpc/nc_prospects", {
+  return read(supabaseConfig().url + "/rest/v1/rpc/nc_" + name, {
     method: "POST",
     headers: {
       apikey: key,
       Authorization: "Bearer " + key,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      action,
-      target,
-      items,
-      actor,
-      daily_cap: dailyCap(),
-    }),
+    body: JSON.stringify(body),
+  });
+}
+// Takes one use of the sender's daily allowance, or returns it when undo is set.
+function invitationUse(subject: string, undo?: string) {
+  return serviceRpc("use_feature", {
+    subject,
+    feature_id: "invitations",
+    undo: undo ?? null,
+  });
+}
+async function rpc(
+  action: string,
+  target?: string,
+  items?: unknown[],
+  actor: string | null = null,
+) {
+  return serviceRpc("prospects", {
+    action,
+    target,
+    items,
+    actor,
+    daily_cap: dailyCap(),
   });
 }
 function airtableReady() {
@@ -119,7 +130,7 @@ async function sync() {
     .join(" · ");
   return { message, failed: results.some((r) => r.status === "rejected") };
 }
-async function invite(id: string, actor: string | null) {
+async function invite(id: string, actor: string | null, sender: string) {
   const from = required("INVITE_FROM"),
     password = required("INVITE_PASSWORD"),
     origin = applicationOrigin(required("APP_BASE_URL"));
@@ -128,11 +139,21 @@ async function invite(id: string, actor: string | null) {
       503,
       "INVITE_FROM must be a netcozyconnect.com or netcozy.com address.",
     );
-  const row = await rpc("claim", id, undefined, actor);
+  const use = await invitationUse(sender);
+  if (use === "limit")
+    throw new ServiceError(
+      429,
+      "You have reached your daily invitation limit. Use credits to send more, or try again tomorrow.",
+    );
+  const row = await rpc("claim", id, undefined, actor).catch(async (e) => {
+    await invitationUse(sender, use);
+    throw e;
+  });
+  if (!row || row === "limit") await invitationUse(sender, use);
   if (row === "limit")
     throw new ServiceError(
       429,
-      "Daily invitation limit reached. Try again tomorrow.",
+      "The company-wide daily invitation limit is reached. Try again tomorrow. No credits were used.",
     );
   if (!row) throw new ServiceError(409, "This contact is no longer eligible.");
   let attempted = false;
@@ -154,6 +175,7 @@ async function invite(id: string, actor: string | null) {
     return "Invitation accepted by the mail server.";
   } catch (error) {
     await rpc(attempted ? "review" : "release", id, undefined, actor);
+    if (!attempted) await invitationUse(sender, use);
     if (error instanceof ServiceError) throw error;
     throw new ServiceError(
       502,
@@ -224,7 +246,7 @@ export async function POST(req: NextRequest) {
         : action.action === "sync"
           ? (await sync()).message
           : action.action === "invite"
-            ? await invite(action.id, actor)
+            ? await invite(action.id, actor, s.user.id)
             : "";
     const response = NextResponse.json({
       rows: await rpc("list", undefined, undefined, actor),

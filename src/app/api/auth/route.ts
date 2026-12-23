@@ -11,6 +11,8 @@ import {
   ServiceError,
   type Tokens,
 } from "@/lib/supabase/server";
+import { purposeKey } from "@/features/credits/purposes";
+import { referralCode } from "@/features/credits/domain";
 import { authSchema, loginSchema } from "@/features/core/validation";
 export async function GET(request: NextRequest) {
   const headers = { "Cache-Control": "private, no-store" };
@@ -102,10 +104,23 @@ export async function POST(request: NextRequest) {
     if (body.action === "signup") {
       const { email, password } = input;
       const name = "name" in input ? input.name : undefined;
+      const referral = referralCode.safeParse(
+        request.cookies.get("nc-ref")?.value,
+      );
       await client.request("/auth/v1/signup", "POST", {
         email,
         password,
-        ...(name ? { data: { display_name: name } } : {}),
+        data: {
+          ...(name ? { display_name: name } : {}),
+          ...(referral.success
+            ? {
+                referral_code: referral.data,
+                referral_purpose: purposeKey(
+                  request.cookies.get("nc-for")?.value,
+                ),
+              }
+            : {}),
+        },
       });
       return NextResponse.json({
         ok: true,

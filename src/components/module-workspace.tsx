@@ -17,6 +17,7 @@ import {
   ModuleReviews,
 } from "./module-workflows";
 import { NavIcon } from "./brand";
+import { ListingLinks } from "./credits";
 import { PartnerLinks } from "./partner-links";
 import { field } from "./ui";
 export type ModuleRun = (action: string, data: unknown) => Promise<unknown>;
@@ -25,10 +26,24 @@ export function ModuleWorkspace({ section }: { section: string }) {
     lock = useRef(false);
   const initial =
     section === "talent" ? "TALENT" : section === "events" ? "EVENT" : "MARKET";
-  const [filter, setFilter] = useState(initial),
+  // Referral links can open the marketplace on one category, or on the form
+  // for creating a listing.
+  const [start] = useState(() => {
+    const query = new URLSearchParams(window.location.search),
+      category = query.get("category") ?? "";
+    return section === "marketplace"
+      ? {
+          category: ["YACHT", "AVIATION", "VEHICLE"].includes(category)
+            ? (category as Module)
+            : null,
+          listing: query.get("tab") === "listings",
+        }
+      : { category: null, listing: false };
+  });
+  const [filter, setFilter] = useState<string>(start.category ?? initial),
     [page, setPage] = useState(0),
     [search, setSearch] = useState(""),
-    [tab, setTab] = useState("browse");
+    [tab, setTab] = useState(start.listing ? "your listings" : "browse");
   const [data, setData] = useState<ModuleData | null>(null),
     [error, setError] = useState(""),
     [message, setMessage] = useState(""),
@@ -39,7 +54,7 @@ export function ModuleWorkspace({ section }: { section: string }) {
         ? "TALENT"
         : section === "events"
           ? "EVENT"
-          : "YACHT",
+          : (start.category ?? "YACHT"),
     );
   const params = useCallback(
     () =>
@@ -459,6 +474,7 @@ function ListingDetail({
         {l.region} · {formatPrice(l.price_minor, l.currency)}
       </p>
       <Facts listing={l} />
+      <ListingLinks listing={l.id} />
       {l.module === "TALENT" &&
         (l.owner_id && l.owner_id !== data.userId ? (
           <form

@@ -20,6 +20,8 @@ import {
   type Row,
   type Weights,
 } from "@/features/core/domain";
+import { purposeKey } from "@/features/credits/purposes";
+import { referralCode } from "@/features/credits/domain";
 import * as v from "@/features/core/validation";
 const eq = (id: string) => "id=eq." + encodeURIComponent(id);
 async function owned(s: Session, table: string, id: string) {
@@ -48,7 +50,11 @@ async function matchingConsent(s: Session) {
   }>("consents", "owner_id=eq." + s.user.id + "&order=created_at.desc,id.desc");
   return latestConsent(consents, "matching", "platform");
 }
-async function bootstrap(s: Session, includeAdmin: boolean) {
+async function bootstrap(
+  s: Session,
+  includeAdmin: boolean,
+  invitedFor?: string,
+) {
   const assigned = await roles(s);
   const owner = "owner_id=eq." + s.user.id;
   const [
@@ -152,6 +158,12 @@ async function bootstrap(s: Session, includeAdmin: boolean) {
           display_name: profiles[0].display_name || signupDisplayName(s.user),
         }
       : null,
+    // Only used to fill in a new member's first goal.
+    purpose: profiles[0]?.onboarding_complete
+      ? null
+      : (purposeKey(s.user.user_metadata?.referral_purpose) ??
+        purposeKey(invitedFor) ??
+        null),
     goals,
     consents,
     identity,
@@ -423,6 +435,7 @@ export async function GET(request: NextRequest) {
       await bootstrap(
         s,
         request.nextUrl.searchParams.get("view") !== "workspace",
+        request.cookies.get("nc-for")?.value,
       ),
       {
         headers: { "Cache-Control": "private, no-store" },
@@ -439,11 +452,25 @@ export async function POST(request: NextRequest) {
     sameOrigin(request);
     const body = await request.json();
     const s = await session(request);
+    const referral = referralCode.safeParse(
+      request.cookies.get("nc-ref")?.value,
+    );
+    if (body.action === "onboarding" && referral.success)
+      // A referral problem must never block onboarding.
+      await s.client
+        .rpc("claim_referral", {
+          ref_code: referral.data,
+          purpose: purposeKey(request.cookies.get("nc-for")?.value) ?? null,
+        })
+        .catch(() => {});
     const result = await mutation(s, String(body.action), body.data);
     const response = NextResponse.json(
       { ok: true, result },
       { headers: { "Cache-Control": "no-store" } },
     );
+    // The referral is settled; the next signup in this browser starts clean.
+    if (body.action === "onboarding")
+      for (const name of ["nc-ref", "nc-for"]) response.cookies.delete(name);
     if (s.tokens) setSession(response, s.tokens);
     return response;
   } catch (e) {

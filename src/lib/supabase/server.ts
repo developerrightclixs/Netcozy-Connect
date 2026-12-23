@@ -17,7 +17,7 @@ export type AuthUser = {
   id: string;
   email?: string;
   email_confirmed_at?: string;
-  user_metadata?: { display_name?: unknown };
+  user_metadata?: { display_name?: unknown; referral_purpose?: unknown };
 };
 export function signupDisplayName(user: AuthUser) {
   const name = user.user_metadata?.display_name;

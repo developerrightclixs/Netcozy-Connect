@@ -56,7 +56,8 @@ export async function fixture(port = 4874) {
           res.end(item.bytes);
           return;
         }
-        if (req.headers.apikey !== "sb_publishable_test_fixture")
+        const service = req.headers.apikey === "service_test_fixture";
+        if (!service && req.headers.apikey !== "sb_publishable_test_fixture")
           return send(401, { error: "Invalid fixture key" });
         const limited = rateLimits.get(url.pathname);
         if (limited) {
@@ -76,7 +77,10 @@ export async function fixture(port = 4874) {
           if (users.has(data.email)) return send(200, {});
           const id = randomUUID();
           await db.exec("reset role");
-          await db.query("insert into auth.users(id) values($1)", [id]);
+          await db.query(
+            "insert into auth.users(id,email,raw_user_meta_data) values($1,$2,$3)",
+            [id, data.email, JSON.stringify(data.data ?? {})],
+          );
           users.set(data.email, {
             id,
             email: data.email,
@@ -90,6 +94,11 @@ export async function fixture(port = 4874) {
           if (!pending || data.type !== "email" || data.token !== "123456")
             return send(400, { code: "otp_expired" });
           pending.email_confirmed_at = new Date().toISOString();
+          await db.exec("reset role");
+          await db.query(
+            "update auth.users set email_confirmed_at=now() where id=$1",
+            [pending.id],
+          );
           const { password: discard, ...safe } = pending;
           void discard;
           return send(200, tokens(safe));
@@ -117,12 +126,14 @@ export async function fixture(port = 4874) {
             if (u.id === user?.id) refresh.delete(key);
           return send(200, {});
         }
-        if (!user) return send(401, {});
+        if (!user && !service) return send(401, {});
         await db.exec("reset role");
         await db.query("select set_config('request.jwt.claim.sub',$1,false)", [
-          user.id,
+          user?.id ?? "",
         ]);
-        await db.exec("set role authenticated");
+        await db.exec(
+          "set role " + (service ? "service_role" : "authenticated"),
+        );
         if (binaryUpload && req.method === "POST") {
           const key = decodeURIComponent(
             url.pathname.slice(("/storage/v1/object/" + bucket + "/").length),
@@ -168,6 +179,15 @@ export async function fixture(port = 4874) {
             nc_studio_mutate: ["input"],
             nc_studio_asset: ["input"],
             nc_demo_identity: [],
+            nc_claim_referral: ["ref_code", "purpose"],
+            nc_credit_overview: [],
+            nc_spend_credits: ["feature_id", "credits"],
+            nc_use_feature: ["subject", "feature_id", "undo"],
+            nc_partner_link: ["input"],
+            nc_listing_links: ["listing"],
+            nc_open_link: ["link"],
+            nc_credit_admin: ["input"],
+            nc_prospects: ["action", "items", "target", "actor", "daily_cap"],
             nc_complete_onboarding: ["input"],
             nc_assign_role: ["subject", "wanted_role", "remove_role"],
             nc_import_properties: ["meta", "records"],
@@ -200,7 +220,9 @@ export async function fixture(port = 4874) {
           if (!Object.hasOwn(functions, name)) return send(404, {});
           const keys = functions[name];
           const args = keys.map((k) =>
-            typeof data[k] === "object" ? JSON.stringify(data[k]) : data[k],
+            data[k] && typeof data[k] === "object"
+              ? JSON.stringify(data[k])
+              : data[k],
           );
           const result = await db.query(
             "select public." +

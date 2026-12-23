@@ -1,4 +1,5 @@
-﻿import { useState } from "react";
+﻿import Link from "next/link";
+import { useState } from "react";
 type Prospect = {
   source: string;
   id: string;
@@ -72,6 +73,10 @@ export function Prospects({ manager }: { manager: boolean }) {
           Sync sources
         </button>
       )}
+      <p className="fine">
+        Each person has a daily invitation allowance. Reached yours?{" "}
+        <Link href="/credits">Use credits to send more</Link>.
+      </p>
       <p role="status">{busy ? "Working…" : message}</p>
       {rows && (
         <>
