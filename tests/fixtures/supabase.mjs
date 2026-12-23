@@ -180,6 +180,7 @@ export async function fixture(port = 4874) {
             nc_studio_asset: ["input"],
             nc_demo_identity: [],
             nc_claim_referral: ["ref_code", "purpose"],
+            nc_set_profile_type: ["wanted", "enabled"],
             nc_credit_overview: [],
             nc_spend_credits: ["feature_id", "credits"],
             nc_use_feature: ["subject", "feature_id", "undo"],

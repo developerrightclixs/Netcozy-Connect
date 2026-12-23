@@ -1830,3 +1830,23 @@ progress::-moz-progress-bar {
     display: none;
   }
 }
+.profile-type-dialog {
+  width: min(620px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  margin: auto;
+  padding: 28px;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 16px;
+  color: var(--navy);
+}
+.profile-type-dialog::backdrop {
+  background: rgb(20 33 61 / 55%);
+}
+.profile-type-dialog .list-row > :last-child {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.profile-type-dialog > .button {
+  margin-top: 20px;
+}

@@ -191,6 +191,8 @@ export function AuthForm({
             <p className="notice">
               You were invited for {purposes[purpose].label.toLowerCase()}. We
               will set up your profile for it.
+              {purposes[purpose].intent === "sell" &&
+                " You will join as a Seller, so you can create listings. You can change this later."}
             </p>
           )}
           {error && (

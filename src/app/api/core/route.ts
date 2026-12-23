@@ -15,6 +15,7 @@ import {
   renderTemplate,
   isAdmin,
   defaultWeights,
+  profileTypes,
   type Goal,
   type Person,
   type Row,
@@ -190,6 +191,16 @@ async function bootstrap(
     },
   };
 }
+async function setProfileType(s: Session, wanted: string, enabled: boolean) {
+  const result = await s.client.rpc<string>("set_profile_type", {
+    wanted,
+    enabled,
+  });
+  allowed(
+    result === "ok",
+    "An administrator turned this profile type off for your account. Contact them to restore it.",
+  );
+}
 async function mutation(s: Session, action: string, data: unknown) {
   const c = s.client;
   const owner_id = s.user.id;
@@ -204,7 +215,21 @@ async function mutation(s: Session, action: string, data: unknown) {
         })
         .strict()
         .parse(data);
-      return c.rpc("complete_onboarding", { input });
+      await c.rpc("complete_onboarding", { input });
+      if (input.intent === "sell")
+        // The profile type can still be turned on later if this fails.
+        await setProfileType(s, "SELLER", true).catch(() => {});
+      return;
+    }
+    case "profile-type": {
+      const input = z
+        .object({
+          role: z.enum(profileTypes.map((t) => t.role)),
+          enabled: z.boolean(),
+        })
+        .strict()
+        .parse(data);
+      return setProfileType(s, input.role, input.enabled);
     }
     case "profile":
       return c.table(

@@ -7,6 +7,7 @@ import { useState } from "react";
 import { industries, intents } from "@/features/core/domain";
 import { purposes } from "@/features/credits/purposes";
 import type { WorkspaceData, Run } from "@/features/core/ui-types";
+import { ProfileTypeDialog, ProfileTypes } from "./profile-types";
 import { field, skills, Select } from "./ui";
 export function ProfileGoals({
   data: d,
@@ -17,6 +18,7 @@ export function ProfileGoals({
 }) {
   const router = useRouter();
   const [step, setStep] = useState(d.profile?.onboarding_complete ? 3 : 1);
+  const [welcome, setWelcome] = useState(false);
   const [goalId] = useState(() => crypto.randomUUID());
   const [purpose] = useState(() => (d.purpose ? purposes[d.purpose] : null));
   const [industry, setIndustry] = useState<string>(
@@ -35,6 +37,13 @@ export function ProfileGoals({
   };
   return (
     <>
+      {welcome && (
+        <ProfileTypeDialog
+          roles={d.roles}
+          run={run}
+          done={() => router.replace(purpose?.path ?? "/dashboard")}
+        />
+      )}
       <div className="stepper">
         {["Choose your direction", "Identity check", "Profile & goal"].map(
           (x, i) => (
@@ -153,7 +162,7 @@ export function ProfileGoals({
                     matching_consent: f.get("matching_consent") === "on",
                   })
                 ) {
-                  router.replace(purpose?.path ?? "/dashboard");
+                  setWelcome(true);
                 }
               }}
             >
@@ -246,6 +255,15 @@ export function ProfileGoals({
           </>
         )}
       </section>
+      {d.profile?.onboarding_complete && !welcome && (
+        <section className="panel" aria-label="Your profile type">
+          <h2>Your profile type</h2>
+          <p className="muted">
+            Choose what you do on Netcozy. You can have more than one.
+          </p>
+          <ProfileTypes roles={d.roles} run={run} />
+        </section>
+      )}
       {d.profile?.onboarding_complete && (
         <section className="panel">
           <h2>Your goal profiles</h2>

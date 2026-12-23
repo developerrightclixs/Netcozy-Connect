@@ -193,6 +193,10 @@ try {
   await page
     .getByRole("button", { name: "Save profile & discover matches" })
     .click();
+  await page
+    .getByRole("dialog", { name: /You joined as/ })
+    .getByRole("button", { name: "Continue →" })
+    .click();
   await page.waitForURL("**/dashboard");
   await page.getByRole("heading", { name: "Welcome, Alex." }).waitFor();
   await page.goto(base);

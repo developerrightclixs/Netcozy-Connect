@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { database } from "./fixtures/database.mjs";
 import { purposes } from "../src/features/credits/purposes.ts";
+import { profileTypes } from "../src/features/core/domain.ts";
 import { creditAction } from "../src/features/credits/domain.ts";
 const [A, B, C, ADMIN] = Array.from({ length: 4 }, () => randomUUID());
 async function setup(t) {
@@ -261,4 +262,54 @@ test("referral purpose is recorded and unknown purposes never block signup", asy
     const all = (await as(ADMIN, "credit_admin", null)).referrals;
     assert.equal(all.find((r) => r.id === id).purpose, key);
   }
+});
+test("members choose safe profile types but never staff roles", async (t) => {
+  const { db, root, as } = await setup(t);
+  await db.exec(
+    await readFile(
+      "supabase/migrations/202612240017_profile_types.sql",
+      "utf8",
+    ),
+  );
+  const held = async () =>
+    (
+      await root("select role from nc_roles where user_id=$1 order by role", [
+        A,
+      ])
+    ).rows.map((r) => r.role);
+  for (const { role } of profileTypes)
+    assert.equal(await as(A, "set_profile_type", role, true), "ok");
+  assert.deepEqual(await held(), [
+    "MEMBER",
+    "ORGANIZER",
+    "RECRUITER",
+    "SELLER",
+  ]);
+  for (const role of [
+    "AGENT",
+    "SALES",
+    "MANAGER",
+    "ADMIN",
+    "SUPER_ADMIN",
+    "MEMBER",
+    null,
+  ])
+    for (const enabled of [true, false])
+      await assert.rejects(
+        as(A, "set_profile_type", role, enabled),
+        /cannot be self-selected/,
+      );
+  // Turning it off yourself is reversible; an administrator's removal is not.
+  await as(A, "set_profile_type", "SELLER", false);
+  assert.equal(await as(A, "set_profile_type", "SELLER", true), "ok");
+  await root("insert into nc_roles values($1,'SUPER_ADMIN')", [ADMIN]);
+  await as(ADMIN, "assign_role", A, "SELLER", true);
+  assert.equal(await as(A, "set_profile_type", "SELLER", true), "blocked");
+  assert.ok(!(await held()).includes("SELLER"));
+  await as(ADMIN, "assign_role", A, "SELLER", false);
+  assert.equal(await as(A, "set_profile_type", "SELLER", true), "ok");
+  await assert.rejects(
+    as(A, "assign_role", A, "ADMIN", false),
+    /Super admin required/,
+  );
 });

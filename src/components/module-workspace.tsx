@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ModuleData, Listing, Module } from "@/features/modules/domain";
 import { moduleLabels, formatPrice } from "@/features/modules/domain";
@@ -338,10 +339,11 @@ export function ModuleWorkspace({ section }: { section: string }) {
               <section className="panel">
                 <h2>Create a listing</h2>
                 <p>
-                  Requires an assigned RECRUITER, SELLER, AGENT or ORGANIZER
-                  role for the selected module. Ask your administrator to
-                  approve the appropriate role. All new listings start as
-                  drafts.
+                  You need the matching profile type: Seller, Recruiter or Event
+                  organizer. Turn it on under{" "}
+                  <Link href="/onboarding">Profile & goals</Link>. Broker and
+                  agent listings need an approved Agent. All new listings start
+                  as drafts.
                 </p>
                 {section === "marketplace" && (
                   <label>

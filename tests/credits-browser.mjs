@@ -116,6 +116,8 @@ try {
   );
   await f.getByLabel(/I opt in to platform matching/).check();
   await f.getByRole("button", { name: /Save profile & discover/ }).click();
+  await f.getByRole("dialog", { name: "You joined as a Member" }).waitFor();
+  await f.getByRole("button", { name: "Continue →" }).click();
   await f.waitForURL(base + "/marketplace?category=YACHT");
   assert.equal(
     await f.getByLabel("Marketplace category").inputValue(),
@@ -156,9 +158,47 @@ try {
   );
   await p.getByLabel(/I opt in to platform matching/).check();
   await p.getByRole("button", { name: /Save profile & discover/ }).click();
+  const popup = p.getByRole("dialog", { name: "You joined as a Seller" });
+  await popup.waitFor();
+  if (shots) await p.screenshot({ path: shots + "/profile-type-popup.png" });
+  await popup.getByRole("button", { name: "Recruiter" }).click();
+  await p
+    .getByRole("dialog", { name: "You joined as a Seller, Recruiter" })
+    .getByRole("button", { name: "Continue →" })
+    .click();
   await p.waitForURL(base + "/marketplace?category=AVIATION&tab=listings");
   assert.equal(await p.getByLabel("Listing module").inputValue(), "AVIATION");
-  if (shots) await p.screenshot({ path: shots + "/purpose-seller.png" });
+  // The new seller can save a draft at once, and can change type later.
+  const vehicle = {
+    action: "listing-save",
+    data: {
+      module: "VEHICLE",
+      title: "Sally's car",
+      region: "Texas",
+      summary: "Fictitious vehicle for this test only.",
+      facts: {
+        make: "Test",
+        model: "One",
+        year: 2020,
+        mileage_km: 10,
+        fuel: "Petrol",
+        seller_type: "DEALER",
+      },
+      price_minor: 1000,
+      currency: "USD",
+      is_demo: true,
+      agent_id: null,
+    },
+  };
+  await ok(p, "/api/modules", vehicle);
+  await p.goto(base + "/onboarding");
+  const types = p.getByLabel("Your profile type");
+  p.once("dialog", (d) => d.accept());
+  await types.getByRole("button", { name: "Seller", exact: true }).click();
+  await types.getByText("Turn on", { exact: true }).nth(1).waitFor();
+  assert.notEqual((await post(p, "/api/modules", vehicle)).status, 200);
+  if (shots)
+    await p.screenshot({ path: shots + "/profile-types.png", fullPage: true });
   // Partner link: added by the owner, approved by an admin, visited by a member.
   const listing = randomUUID();
   for (const role of ["SELLER", "AGENT"]) await db.grantRole(owner.email, role);

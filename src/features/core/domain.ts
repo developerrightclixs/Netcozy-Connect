@@ -29,6 +29,24 @@ export const roles = [
   "ADMIN",
   "SUPER_ADMIN",
 ] as const;
+// Roles members can switch on themselves. Matches migration 0017.
+export const profileTypes = [
+  {
+    role: "SELLER",
+    label: "Seller",
+    text: "Create yacht, aircraft and vehicle listings. An administrator reviews each one before it is published.",
+  },
+  {
+    role: "RECRUITER",
+    label: "Recruiter",
+    text: "Post jobs and review applications. An administrator reviews each post before it is published.",
+  },
+  {
+    role: "ORGANIZER",
+    label: "Event organizer",
+    text: "Create events and manage tickets. An administrator reviews each event before it is published.",
+  },
+] as const;
 export const stages = [
   "SUGGESTED",
   "DRAFTED",
