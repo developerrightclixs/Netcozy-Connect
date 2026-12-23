@@ -1,4 +1,4 @@
-import { sendInvitation } from "@/features/prospects/mail.mjs";
+import { mailHost, sendInvitation } from "@/features/prospects/mail.mjs";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import {
@@ -121,8 +121,13 @@ async function sync() {
 }
 async function invite(id: string, actor: string | null) {
   const from = required("INVITE_FROM"),
-    password = required("GMAIL_APP_PASSWORD"),
+    password = required("INVITE_PASSWORD"),
     origin = applicationOrigin(required("APP_BASE_URL"));
+  if (!mailHost(from))
+    throw new ServiceError(
+      503,
+      "INVITE_FROM must be a netcozyconnect.com or netcozy.com address.",
+    );
   const row = await rpc("claim", id, undefined, actor);
   if (row === "limit")
     throw new ServiceError(
@@ -146,14 +151,14 @@ async function invite(id: string, actor: string | null) {
     attempted = true;
     await sendInvitation({ from, password, to: current.email, origin });
     await rpc("sent", id, undefined, actor);
-    return "Invitation accepted by Gmail.";
+    return "Invitation accepted by the mail server.";
   } catch (error) {
     await rpc(attempted ? "review" : "release", id, undefined, actor);
     if (error instanceof ServiceError) throw error;
     throw new ServiceError(
       502,
       attempted
-        ? "Check Gmail before retrying. Sending is locked."
+        ? "Check the mailbox before retrying. Sending is locked."
         : "Unable to verify invitation permission.",
     );
   }
@@ -225,8 +230,8 @@ export async function POST(req: NextRequest) {
       rows: await rpc("list", undefined, undefined, actor),
       message,
       mailReady: Boolean(
-        process.env.GMAIL_APP_PASSWORD &&
-        process.env.INVITE_FROM &&
+        process.env.INVITE_PASSWORD &&
+        mailHost(process.env.INVITE_FROM) &&
         process.env.APP_BASE_URL,
       ),
       airtableReady: airtableReady(),

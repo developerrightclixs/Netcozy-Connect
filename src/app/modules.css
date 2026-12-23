@@ -95,6 +95,40 @@
   background: #e7ebf1;
   color: #4f6078;
 }
+.partner-links {
+  margin-bottom: 32px;
+}
+.partner-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 20px;
+  margin: 16px 0;
+}
+.partner-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 460px;
+  color: var(--navy);
+  text-decoration: none;
+}
+.partner-card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 16px;
+}
+.partner-card span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.partner-card b {
+  color: var(--teal);
+  font-size: 14px;
+}
+.partner-card:hover b {
+  text-decoration: underline;
+}
 .module-detail {
   margin-top: 28px;
   border-color: #b9dfe3;

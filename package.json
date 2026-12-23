@@ -19,6 +19,7 @@
     "test:phase2-browser": "node tests/phase2-browser.mjs",
     "test:phase3-browser": "node tests/phase3-browser.mjs",
     "test:phase4-browser": "node tests/phase4-browser.mjs",
+    "test:partners-browser": "node tests/partners-browser.mjs",
     "format": "prettier --write src tests scripts package.json tsconfig.json next.config.mjs eslint.config.mjs",
     "format:check": "prettier --check src tests scripts package.json tsconfig.json next.config.mjs eslint.config.mjs",
     "test:auth-deployment": "node tests/auth-deployment.mjs"

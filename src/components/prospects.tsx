@@ -82,7 +82,8 @@ export function Prospects({ manager }: { manager: boolean }) {
           </p>
           {!mail && (
             <p className="notice">
-              Configure Gmail and the site address to enable email invitations.
+              Configure the Netcozy mailbox and site address to enable email
+              invitations.
             </p>
           )}
           <details>

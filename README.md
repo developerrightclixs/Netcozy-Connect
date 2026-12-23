@@ -61,7 +61,7 @@ for `asthma` or `NCT02046759`, and open a result to see the source record.
 The read-only directory uses public ClinicalTrials.gov records and requires no
 API key or subscription. Enter public search terms and study IDs only.
 
-Supabase API reachability was verified by the user. Hosted migrations, real email delivery and live end-to-end acceptance remain pending. Optional LinkedIn sign-in and Pexels stock search and photo import require provider configuration. See [deployment setup](VERCEL_DEPLOYMENT.md#optional-free-integrations) for both providers and Gmail SMTP. Identity verification remains in demo mode. LinkedIn profile import, external email campaigns, SMS/WhatsApp, payments, licensed datasets and AI media generation remain pending.
+Supabase API reachability was verified by the user. Hosted migrations, real email delivery and live end-to-end acceptance remain pending. Optional LinkedIn sign-in and Pexels stock search and photo import require provider configuration. See [deployment setup](VERCEL_DEPLOYMENT.md#optional-free-integrations) for both providers and Netcozy SMTP. Identity verification remains in demo mode. LinkedIn profile import, external email campaigns, SMS/WhatsApp, payments, licensed datasets and AI media generation remain pending.
 
 References: [Supabase Auth HTTP API](https://supabase.github.io/auth/), [email templates](https://supabase.com/docs/guides/auth/auth-email-templates), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [SQL migrations](https://supabase.com/docs/guides/local-development/database-migrations).
 

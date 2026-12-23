@@ -17,6 +17,7 @@ import {
   ModuleReviews,
 } from "./module-workflows";
 import { NavIcon } from "./brand";
+import { PartnerLinks } from "./partner-links";
 import { field } from "./ui";
 export type ModuleRun = (action: string, data: unknown) => Promise<unknown>;
 export function ModuleWorkspace({ section }: { section: string }) {
@@ -168,6 +169,18 @@ export function ModuleWorkspace({ section }: { section: string }) {
           {message}
         </div>
       )}
+      {section === "marketplace" && tab === "browse" && (
+        <PartnerLinks
+          title="Search live yachts & aircraft"
+          categories={
+            filter === "MARKET"
+              ? ["YACHT", "AVIATION"]
+              : filter === "YACHT" || filter === "AVIATION"
+                ? [filter]
+                : []
+          }
+        />
+      )}
       {!data ? (
         !error && <WorkspaceLoader />
       ) : (
@@ -217,7 +230,7 @@ export function ModuleWorkspace({ section }: { section: string }) {
                     ? "Recruitment opportunities"
                     : section === "events"
                       ? "Upcoming events"
-                      : "Discover the marketplace"}
+                      : "Netcozy member listings"}
                 </h2>
                 <span className="fine">
                   {data.listings.length} listings on this page

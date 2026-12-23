@@ -14,6 +14,7 @@ import {
 } from "./property-partners";
 import { field } from "./ui";
 import { NavIcon } from "./brand";
+import { PartnerLinks } from "./partner-links";
 import { WorkspaceLoader } from "./workspace-loader";
 export type PropertyData = RealEstateData & {
   selectedProperty: Property | null;
@@ -165,6 +166,12 @@ export function PropertyWorkspace() {
         <div className="notice success" role="status">
           {message}
         </div>
+      )}
+      {tab === "properties" && !selected && (
+        <PartnerLinks
+          title="Search live real estate"
+          categories={["PROPERTY"]}
+        />
       )}
       {!data ? (
         <WorkspaceLoader property />

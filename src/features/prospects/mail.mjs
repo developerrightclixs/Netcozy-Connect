@@ -1,13 +1,25 @@
 import nodemailer from "nodemailer";
+// Invitations may only be sent from Netcozy mailboxes, through their own host.
+const hosts = {
+  "netcozyconnect.com": "mail.privateemail.com",
+  "netcozy.com": "smtp.hostinger.com",
+};
+export function mailHost(from) {
+  const match = /^[^\s@]+@([^\s@]+)$/.exec(from ?? "");
+  const domain = match?.[1].toLowerCase() ?? "";
+  return Object.hasOwn(hosts, domain) ? hosts[domain] : null;
+}
 export async function sendInvitation(
   { from, password, to, origin },
   createTransport = nodemailer.createTransport,
 ) {
+  const host = mailHost(from);
+  if (!host) throw new Error("Sender must be a Netcozy address");
   const transport = createTransport({
-    host: "smtp.gmail.com",
+    host,
     port: 465,
     secure: true,
-    auth: { user: from, pass: password.replace(/\s/g, "") },
+    auth: { user: from, pass: password },
     connectionTimeout: 8000,
     greetingTimeout: 8000,
     socketTimeout: 12000,
