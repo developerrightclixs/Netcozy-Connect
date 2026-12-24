@@ -95,6 +95,29 @@ async function check(name, options) {
   await page.waitForFunction(
     () => document.querySelectorAll(".partner-card").length === 1,
   );
+  for (const [path, text] of [
+    ["/talent", "Opportunities and profiles are posted by members"],
+    ["/events", "Only free registration is available for now."],
+    ["/marketplace", "Check the seller and the item yourself"],
+  ]) {
+    await page.goto(base + path);
+    await page.getByText(text).waitFor();
+  }
+  if (shots) await page.screenshot({ path: `${shots}/${name}-notice.png` });
+  // The samples are hidden; new listings are real unless marked otherwise.
+  await page.getByLabel("Marketplace category").selectOption("AVIATION");
+  await page.getByText("No member listings yet").scrollIntoViewIfNeeded();
+  assert.equal(await page.locator(".module-listing-card").count(), 0);
+  if (shots) await page.screenshot({ path: `${shots}/${name}-empty.png` });
+  await page.getByRole("button", { name: "Create a listing" }).click();
+  assert.equal(
+    await page.getByLabel("Listing module").inputValue(),
+    "AVIATION",
+  );
+  assert.equal(
+    await page.getByLabel("This is a made-up example").isChecked(),
+    false,
+  );
   await context.close();
 }
 try {

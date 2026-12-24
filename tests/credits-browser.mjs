@@ -204,7 +204,7 @@ try {
   for (const role of ["SELLER", "AGENT"]) await db.grantRole(owner.email, role);
   await db.db.exec("reset role");
   await db.db.query(
-    "insert into nc_market_listings select (jsonb_populate_record(l,jsonb_build_object('id',$1::text,'title','Owner car','owner_id',(select id from auth.users where email=$2)))).* from nc_market_listings l where status='PUBLISHED' and module='VEHICLE' limit 1",
+    "insert into nc_market_listings select (jsonb_populate_record(l,jsonb_build_object('id',$1::text,'title','Owner car','status','PUBLISHED','owner_id',(select id from auth.users where email=$2)))).* from nc_market_listings l where module='VEHICLE' limit 1",
     [listing, owner.email],
   );
   await owner.page.reload();

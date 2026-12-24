@@ -126,8 +126,8 @@ export function TalentProfile({
         </label>
         {!c && (
           <label className="checkbox">
-            <input name="is_demo" type="checkbox" defaultChecked />
-            Fictitious DEMO profile
+            <input name="is_demo" type="checkbox" />
+            This is a made-up example (shown as DEMO, cannot be changed later)
           </label>
         )}
         <label className="checkbox">

@@ -133,9 +133,11 @@ export function ModuleWorkspace({ section }: { section: string }) {
   return (
     <div className="module-workspace">
       <div className="notice">
-        Preview: DEMO records are fictitious. Content review does not verify
-        identities or inventory. Inquiries stay in the app; external sending and
-        live paid checkout are unavailable.
+        {section === "talent"
+          ? "Opportunities and profiles are posted by members and are not verified by Netcozy."
+          : section === "events"
+            ? "Events are posted by members and are not verified by Netcozy. Only free registration is available for now."
+            : "Listings are posted by members and are not verified by Netcozy. Check the seller and the item yourself before you pay anyone."}
       </div>
       <div
         className="filter-bar module-tabs"
@@ -302,8 +304,29 @@ export function ModuleWorkspace({ section }: { section: string }) {
               </div>
               {!data.listings.length && (
                 <div className="empty">
-                  <h3>No listings found</h3>
-                  <p>Try another search, or create an authorized listing.</p>
+                  <h3>
+                    {search || page
+                      ? "No listings found"
+                      : "No member listings yet"}
+                  </h3>
+                  <p>
+                    {search || page
+                      ? "Try another search, or create your own listing."
+                      : section === "marketplace" && filter !== "VEHICLE"
+                        ? "Use the live searches above, or be the first to list here."
+                        : "Be the first to list here."}
+                  </p>
+                  <button
+                    type="button"
+                    className="button"
+                    onClick={() => {
+                      if (section === "marketplace" && filter !== "MARKET")
+                        setCreateKind(filter as Module);
+                      setTab("your listings");
+                    }}
+                  >
+                    Create a listing
+                  </button>
                 </div>
               )}
               <div className="row">

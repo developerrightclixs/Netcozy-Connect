@@ -159,8 +159,15 @@ test("partner links need approval and count other people's visits", async (t) =>
   await join(B);
   const listing = randomUUID();
   await root(
-    `insert into nc_market_listings select (jsonb_populate_record(l,$1::jsonb)).* from nc_market_listings l where status='PUBLISHED' and module='VEHICLE' limit 1`,
-    [JSON.stringify({ id: listing, owner_id: A, title: "Owned listing" })],
+    `insert into nc_market_listings select (jsonb_populate_record(l,$1::jsonb)).* from nc_market_listings l where module='VEHICLE' limit 1`,
+    [
+      JSON.stringify({
+        id: listing,
+        owner_id: A,
+        title: "Owned listing",
+        status: "PUBLISHED",
+      }),
+    ],
   );
   const link = {
     listing_id: listing,

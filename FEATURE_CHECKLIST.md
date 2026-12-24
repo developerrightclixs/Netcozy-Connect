@@ -125,6 +125,11 @@ Phase 1 implementation is prepared and locally exercised; it is not declared ful
 - [x] Administrators can email a member a reset code; they never see or set the password, and each request is in the audit log.
 - [ ] Apply 202612240019 to the hosted project and send one real reset from Administration.
 
+### Sample listings hidden - 2026-12-24
+
+- [x] Sample marketplace, job, event and talent records hidden; new listings and talent profiles are real unless marked as an example.
+- [ ] Apply 202612240020 to the hosted project.
+
 ## Clinical studies demo
 
 - [x] Public ClinicalTrials.gov search with study titles, registry statuses and source links.

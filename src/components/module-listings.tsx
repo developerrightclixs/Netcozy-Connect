@@ -306,8 +306,8 @@ export function ListingEditor({
       )}
       {!l && (
         <label className="checkbox">
-          <input type="checkbox" name="is_demo" defaultChecked />
-          Fictitious DEMO record
+          <input type="checkbox" name="is_demo" />
+          This is a made-up example (shown as DEMO, cannot be changed later)
         </label>
       )}
       <p className="fine">
