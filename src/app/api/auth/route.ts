@@ -66,6 +66,9 @@ export async function POST(request: NextRequest) {
       // Provider logout revokes the refresh session; cookies are cleared even if the session expired.
       try {
         const s = await session(request);
+        await s.client
+          .rpc("touch_presence", { here: false })
+          .catch(() => undefined);
         await s.client.request("/auth/v1/logout", "POST");
       } catch {}
       response = NextResponse.json({ ok: true });

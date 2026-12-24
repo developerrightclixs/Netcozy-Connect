@@ -185,6 +185,64 @@ try {
   await all.getByLabel("Find a member").fill("");
   await all.scrollIntoViewIfNeeded();
   if (shots) await admin.screenshot({ path: shots + "/logins-admin.png" });
+  // Administrators see who is online and can email a reset, not set a password.
+  const members = admin.getByLabel("Members online"),
+    row = (name) => members.getByRole("row").filter({ hasText: name });
+  await row("Ada Admin").getByText("Online", { exact: true }).waitFor();
+  await row("Rita Reset").getByText("Online", { exact: true }).waitFor();
+  await members.getByText("2 of 2 members online now.").waitFor();
+  await members.scrollIntoViewIfNeeded();
+  if (shots) await admin.screenshot({ path: shots + "/members.png" });
+  for (const page of [other, inbox]) await page.goto("about:blank");
+  assert.equal(
+    (await fetch(base + "/api/members")).status,
+    401,
+    "signed-out visitors see nothing",
+  );
+  const third = "ThirdPassword123!";
+  assert.equal(
+    (await auth(reused, "reset", { ...again, password: third })).status,
+    400,
+    "no code works before one is requested",
+  );
+  assert.equal(
+    (await auth(reused, "login", { email, password: second })).status,
+    200,
+  );
+  const refused = await reused.evaluate(async () => {
+    const list = await fetch("/api/members");
+    const { user } = await (await fetch("/api/core?view=workspace")).json();
+    const send = await fetch("/api/members", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: user.id }),
+    });
+    return [list.status, send.status];
+  });
+  assert.deepEqual(refused, [403, 403]);
+  await reused.evaluate(() =>
+    fetch("/api/auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "logout" }),
+    }),
+  );
+  await members.getByLabel("Find by name or email").fill("RITA@");
+  await row("Rita Reset").getByText("Last seen").waitFor();
+  assert.equal(await row("Ada Admin").count(), 0);
+  const ask = members.getByRole("button", {
+    name: "Send password reset to " + email,
+  });
+  await ask.click();
+  await members.getByRole("button", { name: "Cancel" }).click();
+  await ask.click();
+  if (shots) await admin.screenshot({ path: shots + "/members-reset.png" });
+  await members.getByRole("button", { name: "Yes, send email" }).click();
+  await members.getByText("Password reset email sent to " + email).waitFor();
+  assert.equal(
+    (await auth(reused, "reset", { ...again, password: third })).status,
+    200,
+  );
   // On a slow connection, buttons wait for the page's scripts. Otherwise the
   // browser submits the form itself: no code is sent, the referral is lost and
   // the password lands in the address bar.

@@ -16,6 +16,7 @@ import { ModuleWorkspace } from "./module-workspace";
 import { StudioWorkspace } from "./studio-workspace";
 import { Credits } from "./credits";
 import { StudyDirectory } from "./study-directory";
+import { usePresence } from "./use-presence";
 const nav = [
   ["dashboard", "Overview", "◈"],
   ["onboarding", "Profile & goals", "◎"],
@@ -46,6 +47,7 @@ function readSidebarPreference() {
 }
 export function Workspace({ section }: { section: string }) {
   const router = useRouter();
+  usePresence();
   const sidebarCollapsed = useSyncExternalStore(
     subscribeToSidebar,
     readSidebarPreference,

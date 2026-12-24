@@ -119,6 +119,12 @@ Phase 1 implementation is prepared and locally exercised; it is not declared ful
 - [x] Login history: own sign-ins under Privacy & settings, everyone's under Administration.
 - [ ] Save `supabase/templates/recovery.html` as the Reset password template, apply 202612240018 and test one real reset email.
 
+### Admin password reset and who's online - 2026-12-24
+
+- [x] Administrators see who is online, when members were last seen, and can search by name or email.
+- [x] Administrators can email a member a reset code; they never see or set the password, and each request is in the audit log.
+- [ ] Apply 202612240019 to the hosted project and send one real reset from Administration.
+
 ## Clinical studies demo
 
 - [x] Public ClinicalTrials.gov search with study titles, registry statuses and source links.

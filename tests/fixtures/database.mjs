@@ -30,6 +30,7 @@ export async function database() {
       "202612240016_referral_purpose.sql",
       "202612240017_profile_types.sql",
       "202612240018_login_history.sql",
+      "202612240019_members_online.sql",
     ])
       await db.exec(
         (

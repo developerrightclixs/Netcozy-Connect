@@ -2,6 +2,7 @@
 import type { WorkspaceData, Run } from "@/features/core/ui-types";
 import { field, Select, Empty, AuditTable } from "./ui";
 import { LoginHistory } from "./login-history";
+import { MembersOnline } from "./members-online";
 import { CreditAdmin } from "./credits";
 import { OperationsReadiness } from "./operations-readiness";
 export function Admin({ data: d, run }: { data: WorkspaceData; run: Run }) {
@@ -113,6 +114,7 @@ export function Admin({ data: d, run }: { data: WorkspaceData; run: Run }) {
           </form>
         )}
       </section>
+      <MembersOnline />
       <LoginHistory everyone />
       <CreditAdmin />
       <section className="panel">

@@ -1870,3 +1870,16 @@ progress::-moz-progress-bar {
 .profile-type-dialog > .button {
   margin-top: 20px;
 }
+.presence-online {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.presence-online::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #1f9d61;
+}
