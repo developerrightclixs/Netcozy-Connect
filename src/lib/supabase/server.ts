@@ -195,11 +195,16 @@ export async function session(request: NextRequest): Promise<Session> {
     }
   }
   if (!user && refresh) {
-    tokens = await new Supabase().request<Tokens>(
-      "/auth/v1/token?grant_type=refresh_token",
-      "POST",
-      { refresh_token: refresh },
-    );
+    tokens = await new Supabase()
+      .request<Tokens>("/auth/v1/token?grant_type=refresh_token", "POST", {
+        refresh_token: refresh,
+      })
+      .catch((e) => {
+        // For example, a password reset on another device ended this session.
+        if (e instanceof ServiceError && [400, 401].includes(e.status))
+          throw new ServiceError(401, "Please sign in again.");
+        throw e;
+      });
     client = new Supabase(tokens.access_token);
     user = await client.request<AuthUser>("/auth/v1/user");
   }

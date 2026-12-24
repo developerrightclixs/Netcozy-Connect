@@ -14,5 +14,6 @@ Apply the versioned SQL files in order using the authorized development project'
 - 202612240015_credits.sql: referral links and rewards, append-only credit ledger, per-user daily limits with credit-bought extras, approved partner links with visit counts. Apply before deploying the matching app version: invitations need nc_use_feature.
 - 202612240016_referral_purpose.sql: records what a referral link was for (yachts, jobs and so on). Apply after 0015.
 - 202612240017_profile_types.sql: members switch SELLER, RECRUITER and ORGANIZER on or off themselves; a role removed by a super admin stays off until reassigned.
+- 202612240018_login_history.sql: one row per successful sign-in (time, method, browser). Members see their own, administrators see everyone's. Sign-in still works if this is not applied yet.
 
 No production reset or destructive migration is provided. Never edit an already applied migration; introduce a new version. Future exposed tables must have appropriate grants and tested row-level security. No identity photographs or documents are collected by this phase.

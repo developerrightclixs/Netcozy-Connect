@@ -44,6 +44,7 @@ export function providerAuthFailure(payload, status) {
       "New account signup is disabled in Supabase Auth. Enable new user signups to continue.",
     weak_password:
       "This password does not meet the project's password policy. Choose a stronger password.",
+    same_password: "The new password must be different from the old one.",
     email_address_invalid: "Enter a valid email address.",
     email_not_confirmed:
       "Confirm your email address before signing in. Check your inbox or request a new confirmation email.",

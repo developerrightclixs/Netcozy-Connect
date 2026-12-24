@@ -113,6 +113,12 @@ Phase 1 implementation is prepared and locally exercised; it is not declared ful
 - [x] 53 tests, lint, formatting, build/TypeScript and both browser regressions passed.
 - [ ] Save the code-only Confirm signup template in Supabase, deploy updated source, and verify actual emailed code delivery/entry.
 
+### Forgot password and login history - 2026-12-24
+
+- [x] Emailed reset code, new password, other devices signed out, same answer for unknown emails.
+- [x] Login history: own sign-ins under Privacy & settings, everyone's under Administration.
+- [ ] Save `supabase/templates/recovery.html` as the Reset password template, apply 202612240018 and test one real reset email.
+
 ## Clinical studies demo
 
 - [x] Public ClinicalTrials.gov search with study titles, registry statuses and source links.

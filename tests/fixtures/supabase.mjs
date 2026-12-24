@@ -9,7 +9,9 @@ export async function fixture(port = 4874) {
   const rateLimits = new Map();
   const users = new Map(),
     access = new Map(),
-    refresh = new Map();
+    refresh = new Map(),
+    sessions = new Map(),
+    recovering = new Set();
   let chain = Promise.resolve();
   const queued = (task) => {
     const next = chain.then(task);
@@ -21,6 +23,7 @@ export async function fixture(port = 4874) {
       r = randomUUID();
     access.set(a, user);
     refresh.set(r, user);
+    sessions.set(a, { id: randomUUID(), refresh: r });
     return { access_token: a, refresh_token: r, expires_in: 3600, user };
   };
   const server = http.createServer((req, res) => {
@@ -91,7 +94,10 @@ export async function fixture(port = 4874) {
         }
         if (url.pathname === "/auth/v1/verify") {
           const pending = users.get(data.email);
-          if (!pending || data.type !== "email" || data.token !== "123456")
+          const allowed =
+            data.type === "email" ||
+            (data.type === "recovery" && recovering.delete(data.email));
+          if (!pending || !allowed || data.token !== "123456")
             return send(400, { code: "otp_expired" });
           pending.email_confirmed_at = new Date().toISOString();
           await db.exec("reset role");
@@ -104,6 +110,10 @@ export async function fixture(port = 4874) {
           return send(200, tokens(safe));
         }
         if (url.pathname === "/auth/v1/resend") return send(200, {});
+        if (url.pathname === "/auth/v1/recover") {
+          recovering.add(data.email);
+          return send(200, {});
+        }
         if (url.pathname === "/auth/v1/token") {
           if (url.searchParams.get("grant_type") === "refresh_token") {
             const u = refresh.get(data.refresh_token);
@@ -118,18 +128,42 @@ export async function fixture(port = 4874) {
           void discard;
           return send(200, tokens(safe));
         }
+        if (url.pathname === "/auth/v1/user" && req.method === "PUT") {
+          if (!user) return send(401, {});
+          const account = users.get(user.email);
+          if (account.password === data.password)
+            return send(422, { code: "same_password" });
+          account.password = data.password;
+          return send(200, user);
+        }
         if (url.pathname === "/auth/v1/user")
           return send(user ? 200 : 401, user ?? {});
         if (url.pathname === "/auth/v1/logout") {
-          access.delete(req.headers.authorization?.replace("Bearer ", ""));
+          const own = req.headers.authorization?.replace("Bearer ", ""),
+            others = url.searchParams.get("scope") === "others";
+          if (!others) access.delete(own);
+          else
+            for (const [key, u] of access)
+              if (u.id === user?.id && key !== own) access.delete(key);
           for (const [key, u] of refresh)
-            if (u.id === user?.id) refresh.delete(key);
+            if (
+              u.id === user?.id &&
+              !(others && key === sessions.get(own)?.refresh)
+            )
+              refresh.delete(key);
           return send(200, {});
         }
         if (!user && !service) return send(401, {});
         await db.exec("reset role");
         await db.query("select set_config('request.jwt.claim.sub',$1,false)", [
           user?.id ?? "",
+        ]);
+        await db.query("select set_config('request.jwt.claims',$1,false)", [
+          JSON.stringify({
+            session_id: sessions.get(
+              req.headers.authorization?.replace("Bearer ", ""),
+            )?.id,
+          }),
         ]);
         await db.exec(
           "set role " + (service ? "service_role" : "authenticated"),
@@ -181,6 +215,8 @@ export async function fixture(port = 4874) {
             nc_demo_identity: [],
             nc_claim_referral: ["ref_code", "purpose"],
             nc_set_profile_type: ["wanted", "enabled"],
+            nc_record_login: ["sign_in_method", "user_agent"],
+            nc_login_history: ["everyone"],
             nc_credit_overview: [],
             nc_spend_credits: ["feature_id", "credits"],
             nc_use_feature: ["subject", "feature_id", "undo"],

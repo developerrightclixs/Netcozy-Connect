@@ -53,6 +53,7 @@ Migration 005 requires Supabase Storage's existing `storage.buckets`/`storage.ob
 ```
 
 - `{{ .Token }}` is required. Remove confirmation-link buttons/URLs from this template. Supabase generates, expires and verifies the code; the app does not generate or store OTPs. Signup opens the code form with the email filled in. Successful verification sets HTTP-only session cookies and opens the dashboard. Resend uses the same Confirm signup template and retains existing provider limits/cooldowns.
+- In Authentication > Email Templates > Reset password, replace the email body with `supabase/templates/recovery.html`. Suggested subject: `Your Netcozy Connect password reset code`. Forgot password needs this: the default template sends a link the app does not use. Its button opens the live site with the code filled in; change the address in the template if the site moves.
 - Supabase email delivery must be configured for your intended users. Built-in email limits/provider restrictions and SMTP setup are external dependencies. Resend does not claim delivery; the UI reports only that an eligible request was accepted.
 
 ## 4. Bootstrap an administrator

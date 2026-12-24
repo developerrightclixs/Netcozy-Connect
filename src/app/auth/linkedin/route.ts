@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { recordLogin } from "@/features/auth/record-login";
 import { applicationOrigin, supabaseConfig } from "@/lib/env.mjs";
 import {
   sameOrigin,
@@ -70,6 +71,9 @@ export async function GET(request: NextRequest) {
   response.cookies.set(cookie, "", { ...cookieOptions, maxAge: 0 });
   response.headers.set("Cache-Control", "no-store");
   response.headers.set("Referrer-Policy", "no-referrer");
-  if (tokens) setSession(response, tokens);
+  if (tokens) {
+    setSession(response, tokens);
+    recordLogin(request, tokens, "LINKEDIN");
+  }
   return response;
 }

@@ -1,4 +1,5 @@
 ﻿import { useState } from "react";
+import { LoginHistory } from "./login-history";
 import { Prospects } from "./prospects";
 import {
   stages,
@@ -169,6 +170,7 @@ export function Settings({ data: d, run }: { data: WorkspaceData; run: Run }) {
           );
         })}
       </section>
+      <LoginHistory />
       <section className="panel">
         <h2>Consent history</h2>
         <div className="table-wrap">

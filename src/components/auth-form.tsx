@@ -3,7 +3,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import { purposes } from "@/features/credits/purposes";
-import { Brand } from "./brand";
+import { AuthLayout } from "./auth-layout";
+import { useReady } from "./use-ready";
 export function AuthForm({
   signup = false,
   referral,
@@ -17,7 +18,8 @@ export function AuthForm({
   linkedin?: boolean;
   linkedinError?: boolean;
 }) {
-  const router = useRouter();
+  const router = useRouter(),
+    ready = useReady();
   useEffect(() => {
     // Kept until onboarding so LinkedIn signups are credited too.
     if (!referral) return;
@@ -49,6 +51,7 @@ export function AuthForm({
     return () => clearInterval(timer);
   }, [blockedUntil, emailUntil]);
   const blocked = (action: string) =>
+    !ready ||
     busy ||
     now < blockedUntil ||
     (["signup", "resend"].includes(action) && now < emailUntil);
@@ -152,224 +155,213 @@ export function AuthForm({
     }
   }
   return (
-    <div className="auth-layout">
-      <div className="auth-aside">
-        <Brand href="/" />
-        <p className="eyebrow">MORE RELEVANCE. REAL CONNECTIONS.</p>
-        <h1>Your next opportunity starts with the right people.</h1>
-        <p>
-          A focused workspace for your goals, introductions and relationships.
+    <AuthLayout>
+      <p className="eyebrow">LET’S GET CONNECTED</p>
+      <h1>
+        {signup && verificationEmail !== null
+          ? "Verify your email"
+          : signup
+            ? "Create your account"
+            : "Welcome back"}
+      </h1>
+      <p className="muted">
+        {signup && verificationEmail !== null
+          ? "Enter the verification code from your email to finish creating your account."
+          : signup
+            ? "Start with your email. Build connections around what matters."
+            : "Sign in to your personal workspace."}
+      </p>
+      {signup && purpose && (
+        <p className="notice">
+          You were invited for {purposes[purpose].label.toLowerCase()}. We will
+          set up your profile for it.
+          {purposes[purpose].intent === "sell" &&
+            " You will join as a Seller, so you can create listings. You can change this later."}
         </p>
-        <div className="auth-note">
-          One account. Multiple goals. You stay in control.
+      )}
+      {error && (
+        <div className="notice error" role="alert">
+          {error}
         </div>
-      </div>
-      <main className="auth-main">
-        <div className="auth-mobile-brand">
-          <Brand href="/" />
+      )}
+      {message && (
+        <div className="notice success" role="status">
+          {message}
         </div>
-        <Link className="back" href="/">
-          ← Back to Netcozy
-        </Link>
-        <div className="auth-card">
-          <p className="eyebrow">LET’S GET CONNECTED</p>
-          <h1>
-            {signup && verificationEmail !== null
-              ? "Verify your email"
-              : signup
-                ? "Create your account"
-                : "Welcome back"}
-          </h1>
-          <p className="muted">
-            {signup && verificationEmail !== null
-              ? "Enter the verification code from your email to finish creating your account."
-              : signup
-                ? "Start with your email. Build connections around what matters."
-                : "Sign in to your personal workspace."}
-          </p>
-          {signup && purpose && (
-            <p className="notice">
-              You were invited for {purposes[purpose].label.toLowerCase()}. We
-              will set up your profile for it.
-              {purposes[purpose].intent === "sell" &&
-                " You will join as a Seller, so you can create listings. You can change this later."}
-            </p>
+      )}
+      {Math.max(blockedUntil, emailUntil) > now && (
+        <p className="fine" role="status">
+          Wait at least{" "}
+          {Math.ceil((Math.max(blockedUntil, emailUntil) - now) / 1000)} seconds
+          before another{" "}
+          {blockedUntil > now
+            ? "authentication attempt"
+            : "confirmation email request"}
+          . Email service limits can last longer.
+        </p>
+      )}
+      {!(signup && verificationEmail !== null) && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit(signup ? "signup" : "login", e.currentTarget);
+          }}
+        >
+          {signup && (
+            <label>
+              Full name
+              <input
+                name="name"
+                autoComplete="name"
+                required
+                minLength={2}
+                maxLength={100}
+              />
+            </label>
           )}
-          {error && (
-            <div className="notice error" role="alert">
-              {error}
-            </div>
+          <label>
+            Email address
+            <input
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              maxLength={254}
+              placeholder="you@company.com"
+            />
+          </label>
+          <label>
+            Password
+            <input
+              name="password"
+              type="password"
+              required
+              minLength={signup ? 12 : 1}
+              maxLength={128}
+              autoComplete={signup ? "new-password" : "current-password"}
+            />
+          </label>
+          {!signup && (
+            <Link className="forgot-link" href="/forgot-password">
+              Forgot password?
+            </Link>
           )}
-          {message && (
-            <div className="notice success" role="status">
-              {message}
-            </div>
-          )}
-          {Math.max(blockedUntil, emailUntil) > now && (
-            <p className="fine" role="status">
-              Wait at least{" "}
-              {Math.ceil((Math.max(blockedUntil, emailUntil) - now) / 1000)}{" "}
-              seconds before another{" "}
-              {blockedUntil > now
-                ? "authentication attempt"
-                : "confirmation email request"}
-              . Email service limits can last longer.
-            </p>
-          )}
-          {!(signup && verificationEmail !== null) && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void submit(signup ? "signup" : "login", e.currentTarget);
-              }}
-            >
-              {signup && (
-                <label>
-                  Full name
-                  <input
-                    name="name"
-                    autoComplete="name"
-                    required
-                    minLength={2}
-                    maxLength={100}
-                  />
-                </label>
-              )}
+          {signup && (
+            <>
+              <small>
+                Use at least 12 characters. Supabase handles password security.
+              </small>
               <label>
-                Email address
+                Confirm password
                 <input
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  maxLength={254}
-                  placeholder="you@company.com"
-                />
-              </label>
-              <label>
-                Password
-                <input
-                  name="password"
+                  name="confirmation"
                   type="password"
                   required
-                  minLength={signup ? 12 : 1}
+                  minLength={12}
                   maxLength={128}
-                  autoComplete={signup ? "new-password" : "current-password"}
+                  autoComplete="new-password"
                 />
               </label>
-              {signup && (
-                <>
-                  <small>
-                    Use at least 12 characters. Supabase handles password
-                    security.
-                  </small>
-                  <label>
-                    Confirm password
-                    <input
-                      name="confirmation"
-                      type="password"
-                      required
-                      minLength={12}
-                      maxLength={128}
-                      autoComplete="new-password"
-                    />
-                  </label>
-                </>
-              )}
-              <button
-                className="button full"
-                disabled={blocked(signup ? "signup" : "login")}
-              >
-                {busy ? "Please wait…" : signup ? "Create account" : "Sign in"}{" "}
-                <span>✧</span>
-              </button>
-            </form>
+            </>
           )}
-          {linkedin && !verificationEmail && (
-            <button
-              type="button"
-              className="button secondary full"
-              disabled={busy}
-              onClick={() => void startLinkedIn()}
-            >
-              Continue with LinkedIn
-            </button>
-          )}
-          <p className="muted">
-            {signup ? "Already have an account?" : "New to Netcozy?"}{" "}
-            <Link href={signup ? "/login" : "/signup"}>
-              {signup ? "Sign in" : "Create an account"}
-            </Link>
-          </p>
-          <details
-            open={verificationOpen}
-            onToggle={(e) => setVerificationOpen(e.currentTarget.open)}
+          <button
+            className="button full"
+            disabled={blocked(signup ? "signup" : "login")}
           >
-            <summary>Enter a verification code or resend code</summary>
-            <p className="muted">
-              Check your inbox and spam folder. Enter the code exactly as shown
-              in the email. Use the newest code if you requested another email.
-            </p>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void submit("verify", e.currentTarget);
-              }}
-            >
-              <label>
-                Email
-                <input
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  maxLength={254}
-                  required
-                  value={verificationEmail ?? ""}
-                  onChange={(e) => setVerificationEmail(e.target.value)}
-                />
-              </label>
-              <label>
-                Confirmation code
-                <input
-                  name="token"
-                  ref={codeInput}
-                  autoComplete="one-time-code"
-                  minLength={6}
-                  maxLength={10}
-                  required
-                  inputMode="numeric"
-                  pattern="[0-9]{6,10}"
-                />
-              </label>
-              <button disabled={blocked("verify")} className="button secondary">
-                Verify email
-              </button>
-              <button
-                disabled={blocked("resend")}
-                className="text-button"
-                type="button"
-                onClick={(e) => void submit("resend", e.currentTarget.form!)}
-              >
-                Resend code
-              </button>
-            </form>
-          </details>
-          {signup && verificationEmail !== null && (
-            <button
-              className="text-button"
-              disabled={busy}
-              onClick={() => {
-                setVerificationEmail(null);
-                setVerificationOpen(false);
-                setError("");
-                setMessage("");
-              }}
-            >
-              Use a different signup email
-            </button>
-          )}
-        </div>
-      </main>
-    </div>
+            {busy ? "Please wait…" : signup ? "Create account" : "Sign in"}{" "}
+            <span>✧</span>
+          </button>
+        </form>
+      )}
+      {linkedin && !verificationEmail && (
+        <button
+          type="button"
+          className="button secondary full"
+          disabled={!ready || busy}
+          onClick={() => void startLinkedIn()}
+        >
+          Continue with LinkedIn
+        </button>
+      )}
+      <p className="muted">
+        {signup ? "Already have an account?" : "New to Netcozy?"}{" "}
+        <Link href={signup ? "/login" : "/signup"}>
+          {signup ? "Sign in" : "Create an account"}
+        </Link>
+        {signup && verificationEmail !== null && (
+          <>
+            {" or "}
+            <Link href="/forgot-password">reset your password</Link>
+          </>
+        )}
+      </p>
+      <details
+        open={verificationOpen}
+        onToggle={(e) => setVerificationOpen(e.currentTarget.open)}
+      >
+        <summary>Enter a verification code or resend code</summary>
+        <p className="muted">
+          Check your inbox and spam folder. Enter the code exactly as shown in
+          the email. Use the newest code if you requested another email.
+        </p>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit("verify", e.currentTarget);
+          }}
+        >
+          <label>
+            Email
+            <input
+              name="email"
+              type="email"
+              autoComplete="email"
+              maxLength={254}
+              required
+              value={verificationEmail ?? ""}
+              onChange={(e) => setVerificationEmail(e.target.value)}
+            />
+          </label>
+          <label>
+            Confirmation code
+            <input
+              name="token"
+              ref={codeInput}
+              autoComplete="one-time-code"
+              minLength={6}
+              maxLength={10}
+              required
+              inputMode="numeric"
+              pattern="[0-9]{6,10}"
+            />
+          </label>
+          <button disabled={blocked("verify")} className="button secondary">
+            Verify email
+          </button>
+          <button
+            disabled={blocked("resend")}
+            className="text-button"
+            type="button"
+            onClick={(e) => void submit("resend", e.currentTarget.form!)}
+          >
+            Resend code
+          </button>
+        </form>
+      </details>
+      {signup && verificationEmail !== null && (
+        <button
+          className="text-button"
+          disabled={busy}
+          onClick={() => {
+            setVerificationEmail(null);
+            setVerificationOpen(false);
+            setError("");
+            setMessage("");
+          }}
+        >
+          Use a different signup email
+        </button>
+      )}
+    </AuthLayout>
   );
 }

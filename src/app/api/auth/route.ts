@@ -11,9 +11,14 @@ import {
   ServiceError,
   type Tokens,
 } from "@/lib/supabase/server";
+import { recordLogin } from "@/features/auth/record-login";
 import { purposeKey } from "@/features/credits/purposes";
 import { referralCode } from "@/features/credits/domain";
-import { authSchema, loginSchema } from "@/features/core/validation";
+import {
+  authSchema,
+  loginSchema,
+  resetSchema,
+} from "@/features/core/validation";
 export async function GET(request: NextRequest) {
   const headers = { "Cache-Control": "private, no-store" };
   if (!request.cookies.has("nc-access") && !request.cookies.has("nc-refresh"))
@@ -42,7 +47,15 @@ export async function POST(request: NextRequest) {
     sameOrigin(request);
     const body = z
       .object({
-        action: z.enum(["login", "signup", "logout", "verify", "resend"]),
+        action: z.enum([
+          "login",
+          "signup",
+          "logout",
+          "verify",
+          "resend",
+          "forgot",
+          "reset",
+        ]),
         data: z.unknown().optional(),
       })
       .strict()
@@ -72,6 +85,49 @@ export async function POST(request: NextRequest) {
       });
       response = NextResponse.json({ ok: true });
       setSession(response, tokens);
+      recordLogin(request, tokens, "EMAIL_CODE");
+      return response;
+    }
+    if (body.action === "forgot") {
+      const { email } = z
+        .object({ email: z.string().trim().email().max(254) })
+        .parse(body.data);
+      await client.request("/auth/v1/recover", "POST", { email });
+      return NextResponse.json({
+        ok: true,
+        // The same answer whether or not the account exists.
+        message:
+          "If an account uses this email, a reset code is on its way. Check your spam folder too.",
+      });
+    }
+    if (body.action === "reset") {
+      const { password, ...code } = resetSchema.parse(body.data);
+      const tokens = await client.request<Tokens>("/auth/v1/verify", "POST", {
+        ...code,
+        type: "recovery",
+      });
+      const owner = new Supabase(tokens.access_token);
+      try {
+        await owner.request("/auth/v1/user", "PUT", { password });
+      } catch (e) {
+        // Choosing the current password again still proves they know it now.
+        if (!(e instanceof ServiceError) || e.code !== "AUTH_SAME_PASSWORD")
+          throw e instanceof ServiceError && e.status < 500
+            ? new ServiceError(
+                e.status,
+                e.message + " Request a new code to try again.",
+                e.code,
+              )
+            : e;
+      }
+      try {
+        await owner.request("/auth/v1/logout?scope=others", "POST");
+      } catch {
+        // Supabase also ends other sessions when a password changes.
+      }
+      response = NextResponse.json({ ok: true });
+      setSession(response, tokens);
+      recordLogin(request, tokens, "PASSWORD_RESET");
       return response;
     }
     if (!["login", "signup", "resend"].includes(body.action))
@@ -124,8 +180,10 @@ export async function POST(request: NextRequest) {
       });
       return NextResponse.json({
         ok: true,
+        // Supabase sends nothing to an address that already has an account. Say
+        // so to everyone, without revealing whether this one does.
         message:
-          "Check your email for your verification code. Enter it below to confirm your email and sign in.",
+          "Check your email and spam folder for your verification code, then enter it below. If you already have an account with this email, no code is sent: sign in or reset your password instead.",
       });
     }
     const tokens = await client.request<Tokens>(
@@ -137,6 +195,7 @@ export async function POST(request: NextRequest) {
       throw new ServiceError(401, "Confirm your email address first.");
     response = NextResponse.json({ ok: true });
     setSession(response, tokens);
+    recordLogin(request, tokens, "PASSWORD");
     return response;
   } catch (e) {
     const failure =

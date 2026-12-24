@@ -1,6 +1,7 @@
 ﻿import { roles } from "@/features/core/domain";
 import type { WorkspaceData, Run } from "@/features/core/ui-types";
 import { field, Select, Empty, AuditTable } from "./ui";
+import { LoginHistory } from "./login-history";
 import { CreditAdmin } from "./credits";
 import { OperationsReadiness } from "./operations-readiness";
 export function Admin({ data: d, run }: { data: WorkspaceData; run: Run }) {
@@ -112,6 +113,7 @@ export function Admin({ data: d, run }: { data: WorkspaceData; run: Run }) {
           </form>
         )}
       </section>
+      <LoginHistory everyone />
       <CreditAdmin />
       <section className="panel">
         <h2>Identity review</h2>

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { recordLogin } from "@/features/auth/record-login";
 import { Supabase, setSession, type Tokens } from "@/lib/supabase/server";
 export async function GET(request: NextRequest) {
   const token = request.nextUrl.searchParams.get("token_hash");
@@ -18,6 +19,7 @@ export async function GET(request: NextRequest) {
     );
     const response = NextResponse.redirect(new URL("/onboarding", request.url));
     setSession(response, tokens);
+    recordLogin(request, tokens, "EMAIL_CODE");
     response.headers.set("Cache-Control", "no-store");
     response.headers.set("Referrer-Policy", "no-referrer");
     return response;

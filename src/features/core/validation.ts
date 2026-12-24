@@ -96,6 +96,13 @@ export const authSchema = z
     password: z.string().min(12).max(128),
   })
   .strict();
+export const resetSchema = z
+  .object({
+    email: z.string().trim().email().max(254),
+    token: z.string().regex(/^[0-9]{6,10}$/),
+    password: z.string().min(12).max(128),
+  })
+  .strict();
 export const loginSchema = z
   .object({
     email: z.string().trim().email().max(254),
