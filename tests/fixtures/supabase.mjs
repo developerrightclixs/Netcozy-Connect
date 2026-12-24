@@ -219,6 +219,7 @@ export async function fixture(port = 4874) {
             nc_login_history: ["everyone"],
             nc_touch_presence: ["here"],
             nc_members: ["search"],
+            nc_analytics: ["days", "everyone"],
             nc_request_password_reset: ["subject"],
             nc_credit_overview: [],
             nc_spend_credits: ["feature_id", "credits"],

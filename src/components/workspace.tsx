@@ -15,6 +15,7 @@ import { WorkspaceLoader } from "./workspace-loader";
 import { ModuleWorkspace } from "./module-workspace";
 import { StudioWorkspace } from "./studio-workspace";
 import { Credits } from "./credits";
+import { Analytics } from "./analytics";
 import { StudyDirectory } from "./study-directory";
 import { usePresence } from "./use-presence";
 const nav = [
@@ -30,6 +31,7 @@ const nav = [
   ["li3k-studio", "LI3K Studio", ""],
   ["studies", "Clinical studies", ""],
   ["credits", "Credits & referrals", ""],
+  ["analytics", "Analytics", ""],
   ["settings", "Privacy & settings", "⚙"],
 ];
 const sidebarPreference = "netcozy-sidebar-collapsed";
@@ -307,6 +309,8 @@ export function Workspace({ section }: { section: string }) {
                 <StudyDirectory />
               ) : section === "credits" ? (
                 <Credits />
+              ) : section === "analytics" ? (
+                <Analytics admin={isAdmin(data.roles)} />
               ) : section === "settings" ? (
                 <Settings data={data} run={run} />
               ) : (

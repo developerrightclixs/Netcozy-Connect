@@ -32,6 +32,7 @@ export async function database() {
       "202612240018_login_history.sql",
       "202612240019_members_online.sql",
       "202612240020_hide_samples.sql",
+      "202612240021_analytics.sql",
     ])
       await db.exec(
         (

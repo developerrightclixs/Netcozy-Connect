@@ -22,6 +22,7 @@
     "test:partners-browser": "node tests/partners-browser.mjs",
     "test:credits-browser": "node tests/credits-browser.mjs",
     "test:login-browser": "node tests/login-browser.mjs",
+    "test:analytics-browser": "node tests/analytics-browser.mjs",
     "format": "prettier --write src tests scripts package.json tsconfig.json next.config.mjs eslint.config.mjs",
     "format:check": "prettier --check src tests scripts package.json tsconfig.json next.config.mjs eslint.config.mjs",
     "test:auth-deployment": "node tests/auth-deployment.mjs"

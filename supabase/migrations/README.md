@@ -17,5 +17,6 @@ Apply the versioned SQL files in order using the authorized development project'
 - 202612240018_login_history.sql: one row per successful sign-in (time, method, browser). Members see their own, administrators see everyone's. Sign-in still works if this is not applied yet.
 - 202612240019_members_online.sql: when each member last had the app open, the administrators' member list, and audited password reset requests. The rest of the app still works if this is not applied yet.
 - 202612240020_hide_samples.sql: hides the ownerless sample listings and talent profiles from 0008. Members' records are untouched.
+- 202612240021_analytics.sql: read-only daily counts for the Analytics page. Members see their own, administrators can see everyone's.
 
 No production reset or destructive migration is provided. Never edit an already applied migration; introduce a new version. Future exposed tables must have appropriate grants and tested row-level security. No identity photographs or documents are collected by this phase.

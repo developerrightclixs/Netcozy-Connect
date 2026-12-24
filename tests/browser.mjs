@@ -161,7 +161,7 @@ try {
   );
   await page.getByLabel("Confirmation code").fill("000000");
   await page.getByRole("button", { name: "Verify email", exact: true }).click();
-  await page.getByRole("alert").waitFor();
+  await page.locator(".notice.error").waitFor();
   assert.ok(page.url().endsWith("/signup"));
   await page.getByLabel("Confirmation code").fill("123456");
   await page.getByRole("button", { name: "Verify email", exact: true }).click();

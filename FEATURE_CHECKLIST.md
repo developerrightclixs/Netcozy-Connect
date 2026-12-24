@@ -130,6 +130,11 @@ Phase 1 implementation is prepared and locally exercised; it is not declared ful
 - [x] Sample marketplace, job, event and talent records hidden; new listings and talent profiles are real unless marked as an example.
 - [ ] Apply 202612240020 to the hosted project.
 
+### Analytics - 2026-12-24
+
+- [x] Analytics page: members see their own listing responses, partner link visits and referrals; administrators also see the whole platform.
+- [ ] Apply 202612240021 to the hosted project.
+
 ## Clinical studies demo
 
 - [x] Public ClinicalTrials.gov search with study titles, registry statuses and source links.
