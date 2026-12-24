@@ -143,7 +143,7 @@ Phase 1 implementation is prepared and locally exercised; it is not declared ful
 
 ### Listing photos - 2026-12-24
 
-- [x] Up to eight photos per marketplace or event listing, resized in the browser, shown on cards, details and the admin review. New photos need a new review.
+- [x] Up to eight photos per marketplace or event listing, resized in the browser, shown on cards, details and the admin review. New photos need a new review. Photos can be chosen while creating the listing.
 - [ ] Apply 202612240023 to the hosted project and check one real upload.
 
 ## Clinical studies demo

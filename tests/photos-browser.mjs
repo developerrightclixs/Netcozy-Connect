@@ -89,6 +89,82 @@ try {
   await seller.getByLabel("Size (square metres)").fill("85");
   await seller.getByRole("button", { name: "Save listing draft" }).click();
   await saved(seller);
+  // Photos can be chosen while creating a listing, and are saved with it.
+  const picker = seller.getByLabel("Photos of the new listing");
+  await seller.getByLabel("Listing title").first().fill("Garden house");
+  await seller.getByLabel("Listing region").first().fill("Denver");
+  await seller
+    .getByLabel("Listing description")
+    .first()
+    .fill("A quiet house with a garden.");
+  await seller.getByLabel("Bedrooms (0 if none)").first().fill("3");
+  await seller.getByLabel("Size (square metres)").first().fill("140");
+  const choose = seller.getByLabel("Photos (optional)");
+  await choose.setInputFiles({
+    name: "notes.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from("not a photo"),
+  });
+  await picker.getByText("notes.jpg could not be opened").waitFor();
+  await choose.setInputFiles([
+    "public/partners/dubai.jpg",
+    "public/partners/denver.webp",
+    "public/partners/paris.webp",
+  ]);
+  await picker.getByText("Photos (3 of 8)").waitFor();
+  await picker.getByRole("button", { name: "Make cover" }).first().click();
+  await picker.getByRole("button", { name: "Remove new photo 3" }).click();
+  await picker.getByText("Photos (2 of 8)").waitFor();
+  if (shots)
+    await seller.screenshot({
+      path: shots + "/photos-create.png",
+      fullPage: true,
+    });
+  // One upload fails: the listing is kept and the seller is told.
+  let uploads = 0;
+  await seller.route("**/api/listing-photos", (route) =>
+    ++uploads === 2
+      ? route.fulfill({ status: 503, json: { error: "Not available" } })
+      : route.continue(),
+  );
+  await seller.getByRole("button", { name: "Save listing draft" }).click();
+  await seller.getByText("only 1 of 2 photos were uploaded").waitFor();
+  await seller.unroute("**/api/listing-photos");
+  assert.equal(
+    await seller.getByLabel("Listing title").first().inputValue(),
+    "",
+  );
+  await picker.getByText("Photos (0 of 8)").waitFor();
+  const house = seller.getByLabel("Photos of Garden house");
+  await house.getByText("Photos (1 of 8)").waitFor();
+  await seller
+    .locator("article", { hasText: "Garden house" })
+    .getByRole("button", { name: "Archive listing" })
+    .click();
+  await house.waitFor({ state: "detached" });
+  // The same works in one go when nothing fails.
+  await seller.getByLabel("Listing title").first().fill("City loft");
+  await seller.getByLabel("Listing region").first().fill("Paris");
+  await seller
+    .getByLabel("Listing description")
+    .first()
+    .fill("A loft in the city centre.");
+  await seller.getByLabel("Bedrooms (0 if none)").first().fill("1");
+  await seller.getByLabel("Size (square metres)").first().fill("60");
+  await choose.setInputFiles([
+    "public/partners/dubai.jpg",
+    "public/partners/denver.webp",
+  ]);
+  await picker.getByText("Photos (2 of 8)").waitFor();
+  await seller.getByRole("button", { name: "Save listing draft" }).click();
+  await saved(seller);
+  const loft = seller.getByLabel("Photos of City loft");
+  await loft.getByText("Photos (2 of 8)").waitFor();
+  await seller
+    .locator("article", { hasText: "City loft" })
+    .getByRole("button", { name: "Archive listing" })
+    .click();
+  await loft.waitFor({ state: "detached" });
   // Three formats at once; each arrives as a small JPEG.
   const input = seller.getByLabel("Add photos");
   await input.setInputFiles([

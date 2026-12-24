@@ -27,7 +27,12 @@ import { ListingLinks } from "./credits";
 import { PartnerLinks } from "./partner-links";
 import { PhotoGallery } from "./listing-photos";
 import { field } from "./ui";
-export type ModuleRun = (action: string, data: unknown) => Promise<unknown>;
+// `after` runs once the action is saved, before the page shows the new data.
+export type ModuleRun = (
+  action: string,
+  data: unknown,
+  after?: (result: unknown) => Promise<void>,
+) => Promise<unknown>;
 export function ModuleWorkspace({ section }: { section: string }) {
   const router = useRouter(),
     lock = useRef(false);
@@ -99,7 +104,7 @@ export function ModuleWorkspace({ section }: { section: string }) {
       });
     return () => controller.abort();
   }, [params, router]);
-  const run: ModuleRun = async (action, input) => {
+  const run: ModuleRun = async (action, input, after) => {
     if (lock.current) return;
     lock.current = true;
     setBusy(true);
@@ -114,13 +119,19 @@ export function ModuleWorkspace({ section }: { section: string }) {
       const body = await r.json();
       if (!r.ok)
         throw new Error(body.error ?? "Unable to complete this action.");
+      const problem = await after?.(body.result).then(
+        () => "",
+        (e: Error) => e.message,
+      );
       await load();
       setSelected(null);
-      setMessage(
-        action === "register"
-          ? "Registration recorded. Free or DEMO only; no payment was collected."
-          : "Saved successfully.",
-      );
+      if (problem) setError(problem);
+      else
+        setMessage(
+          action === "register"
+            ? "Registration recorded. Free or DEMO only; no payment was collected."
+            : "Saved successfully.",
+        );
       return body.result ?? true;
     } catch (e) {
       setError((e as Error).message);

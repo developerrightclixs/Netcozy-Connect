@@ -36,6 +36,137 @@ async function shrink(file: File) {
   }
   throw new Error(file.name + " is too large.");
 }
+async function sendPhoto(listing: string, photo: Blob) {
+  const form = new FormData();
+  form.set("listing_id", listing);
+  form.set("file", photo, "photo.jpg");
+  const r = await fetch("/api/listing-photos", { method: "POST", body: form });
+  if (!r.ok) throw new Error((await r.json()).error);
+}
+// Photos for a listing that is not saved yet. They stay in the browser until
+// the listing exists; the first one becomes the cover.
+export type NewPhoto = { blob: Blob; url: string };
+export async function sendNewPhotos(listing: string, photos: NewPhoto[]) {
+  let sent = 0;
+  try {
+    for (const photo of photos) {
+      await sendPhoto(listing, photo.blob);
+      sent++;
+    }
+  } catch {
+    throw new Error(
+      `Your listing is saved as a draft, but only ${sent} of ${photos.length} photos were uploaded. Add the rest to it below.`,
+    );
+  }
+}
+export function PhotoPicker({
+  photos,
+  setPhotos,
+  reading,
+  setReading,
+}: {
+  photos: NewPhoto[];
+  setPhotos: (photos: NewPhoto[]) => void;
+  reading: boolean;
+  setReading: (reading: boolean) => void;
+}) {
+  const [error, setError] = useState("");
+  const room = MAX_PHOTOS - photos.length;
+  async function add(files: File[]) {
+    setError("");
+    setReading(true);
+    const added: NewPhoto[] = [];
+    try {
+      if (files.length > room)
+        throw new Error("You can add " + room + " more photos.");
+      for (const file of files) {
+        const blob = await shrink(file);
+        added.push({ blob, url: URL.createObjectURL(blob) });
+      }
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    setPhotos([...photos, ...added]);
+    setReading(false);
+  }
+  return (
+    <div className="photo-manager" aria-label="Photos of the new listing">
+      <h4>
+        Photos ({photos.length} of {MAX_PHOTOS})
+      </h4>
+      {photos.length > 0 && (
+        <div className="photo-grid">
+          {photos.map((p, i) => (
+            <figure key={p.url}>
+              <div>
+                <Image
+                  unoptimized
+                  fill
+                  src={p.url}
+                  alt={"New photo " + (i + 1)}
+                />
+              </div>
+              <figcaption>
+                {i === 0 ? (
+                  <span className="muted">Cover photo</span>
+                ) : (
+                  <button
+                    type="button"
+                    className="text-button"
+                    disabled={reading}
+                    onClick={() =>
+                      setPhotos([p, ...photos.filter((x) => x !== p)])
+                    }
+                  >
+                    Make cover
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="text-button"
+                  disabled={reading}
+                  aria-label={"Remove new photo " + (i + 1)}
+                  onClick={() => {
+                    URL.revokeObjectURL(p.url);
+                    setPhotos(photos.filter((x) => x !== p));
+                  }}
+                >
+                  Remove
+                </button>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
+      {error && (
+        <div className="notice error" role="alert">
+          {error}
+        </div>
+      )}
+      {room > 0 && (
+        <label>
+          Photos (optional)
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            disabled={reading}
+            onChange={(e) => {
+              const files = [...(e.target.files ?? [])];
+              e.target.value = "";
+              if (files.length) void add(files);
+            }}
+          />
+        </label>
+      )}
+      <p className="fine" role="status">
+        {reading
+          ? "Preparing photos…"
+          : "Photos are uploaded when you save. Use only photos you are allowed to publish."}
+      </p>
+    </div>
+  );
+}
 export function PhotoGallery({
   photos = [],
   title,
@@ -81,14 +212,7 @@ export function PhotoManager({
         throw new Error("You can add " + room + " more to this listing.");
       for (const file of files) {
         setProgress(`Uploading photo ${sent + 1} of ${files.length}…`);
-        const form = new FormData();
-        form.set("listing_id", l.id);
-        form.set("file", await shrink(file), "photo.jpg");
-        const r = await fetch("/api/listing-photos", {
-          method: "POST",
-          body: form,
-        });
-        if (!r.ok) throw new Error((await r.json()).error);
+        await sendPhoto(l.id, await shrink(file));
         sent++;
       }
     } catch (e) {

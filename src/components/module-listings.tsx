@@ -1,8 +1,14 @@
 "use client";
+import { useState } from "react";
 import type { Module, ModuleData, Listing } from "@/features/modules/domain";
 import { moduleLabels, formatPrice } from "@/features/modules/domain";
 import type { ModuleRun } from "./module-workspace";
-import { PhotoManager } from "./listing-photos";
+import {
+  PhotoManager,
+  PhotoPicker,
+  sendNewPhotos,
+  type NewPhoto,
+} from "./listing-photos";
 import { field } from "./ui";
 type Spec = {
   key: string;
@@ -146,11 +152,15 @@ export function ListingEditor({
   run: ModuleRun;
   listing?: Listing;
 }) {
+  const [photos, setPhotos] = useState<NewPhoto[]>([]),
+    [reading, setReading] = useState(false),
+    [saving, setSaving] = useState(false);
   return (
     <form
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        const f = new FormData(e.currentTarget);
+        const form = e.currentTarget,
+          f = new FormData(form);
         const facts = Object.fromEntries(
           specs[kind].map((s) => [
             s.key,
@@ -169,7 +179,7 @@ export function ListingEditor({
           ]),
         );
         const price = field(f, "price");
-        void run("listing-save", {
+        const input = {
           ...(l ? { id: l.id } : {}),
           module: kind,
           title: field(f, "title"),
@@ -180,7 +190,18 @@ export function ListingEditor({
           currency: field(f, "currency"),
           is_demo: l?.is_demo ?? f.has("is_demo"),
           agent_id: f.get("agent_id") || null,
+        };
+        setSaving(true);
+        const saved = await run("listing-save", input, async (result) => {
+          if (!l) await sendNewPhotos((result as Listing).id, photos);
         });
+        setSaving(false);
+        // Empty the form, so saving again does not make a second listing.
+        if (saved && !l) {
+          photos.forEach((p) => URL.revokeObjectURL(p.url));
+          setPhotos([]);
+          form.reset();
+        }
       }}
     >
       <div className="form-grid">
@@ -340,12 +361,15 @@ export function ListingEditor({
         cancelled before editing.
       </p>
       {!l && kind !== "TALENT" && (
-        <p className="fine">
-          Save the draft first. You can then add photos to it below.
-        </p>
+        <PhotoPicker
+          photos={photos}
+          setPhotos={setPhotos}
+          reading={reading}
+          setReading={setReading}
+        />
       )}
-      <button className="button secondary">
-        {l ? "Save revised listing" : "Save listing draft"}
+      <button className="button secondary" disabled={reading}>
+        {saving ? "Saving…" : l ? "Save revised listing" : "Save listing draft"}
       </button>
     </form>
   );
