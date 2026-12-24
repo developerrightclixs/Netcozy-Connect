@@ -146,6 +146,11 @@ Phase 1 implementation is prepared and locally exercised; it is not declared ful
 - [x] Up to eight photos per marketplace or event listing, resized in the browser, shown on cards, details and the admin review. New photos need a new review. Photos can be chosen while creating the listing.
 - [ ] Apply 202612240023 to the hosted project and check one real upload.
 
+### Bulk listings - 2026-12-25
+
+- [x] Sellers add up to 100 yacht, aircraft, vehicle or real estate drafts from a CSV file, with every row checked first. Development and preview labels removed.
+- [ ] Apply 202612250024 to the hosted project before deploying.
+
 ## Clinical studies demo
 
 - [x] Public ClinicalTrials.gov search with study titles, registry statuses and source links.

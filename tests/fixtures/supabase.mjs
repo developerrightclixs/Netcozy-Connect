@@ -259,6 +259,7 @@ export async function fixture(port = 4874) {
             nc_members: ["search"],
             nc_analytics: ["days", "everyone"],
             nc_market_photo: ["input"],
+            nc_import_market_listings: ["listings"],
             nc_market_photo_list: ["listings"],
             nc_request_password_reset: ["subject"],
             nc_credit_overview: [],
@@ -451,6 +452,22 @@ export async function fixture(port = 4874) {
           "insert into nc_roles(user_id,role) values($1,'SUPER_ADMIN')",
           [users.get(email).id],
         );
+      });
+    },
+    // An inquiry about the listing that comes last in its owner's list.
+    async inquireLast(email) {
+      return queued(async () => {
+        await db.exec("reset role");
+        const l = (
+          await db.query(
+            "select * from nc_market_listings where status='DRAFT' order by updated_at,id desc limit 1",
+          )
+        ).rows[0];
+        await db.query(
+          "insert into nc_market_inquiries(listing_id,sender_id,owner_id,listing_revision,message) values($1,$2,$3,$4,'Is this still available?')",
+          [l.id, users.get(email).id, l.owner_id, l.revision],
+        );
+        return l.title;
       });
     },
     async grantRole(email, role) {

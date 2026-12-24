@@ -3,7 +3,7 @@ import "./globals.css";
 import "./studio.css";
 export const metadata: Metadata = {
   title: "Netcozy Connect",
-  description: "Netcozy Connect development foundation",
+  description: "Connect with the right people, opportunities and listings.",
   robots: { index: false, follow: false },
   icons: { icon: "/netcozy-connect-logo.jpg" },
 };

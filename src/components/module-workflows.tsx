@@ -217,12 +217,6 @@ export function ModuleInbox({
   data: ModuleData;
   run: ModuleRun;
 }) {
-  const names = new Map(
-    [...data.listings, ...data.owned, ...data.assignments].map((l) => [
-      l.id,
-      l.title,
-    ]),
-  );
   return (
     <>
       <section className="panel">
@@ -311,7 +305,7 @@ export function ModuleInbox({
         {data.inquiries.map((r) => (
           <article className="claim-row" key={r.id}>
             <h3>
-              {names.get(r.listing_id) ?? "Marketplace listing"}{" "}
+              {data.listingNames[r.listing_id] ?? "Marketplace listing"}{" "}
               <span className="badge">{r.status}</span>
             </h3>
             <p>{r.message}</p>

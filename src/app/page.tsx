@@ -70,8 +70,7 @@ export default function Home() {
         </article>
       </section>
       <footer className="landing-footer">
-        Netcozy Connect · Shared-core development preview. Example matches are
-        labelled Demo.
+        Netcozy Connect. Example matches are labelled Demo.
       </footer>
     </>
   );

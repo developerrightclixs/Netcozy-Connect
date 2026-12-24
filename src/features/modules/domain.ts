@@ -118,6 +118,16 @@ export const listingSchema = z
     }
     return { ...l, facts: result.data };
   });
+// Many drafts at once, from a file.
+export const listingsImportSchema = z
+  .array(listingSchema)
+  .min(1)
+  .max(100)
+  .refine(
+    (all) =>
+      all.every((l) => marketModules.includes(l.module) && !l.id && !l.is_demo),
+    "Only new marketplace listings can be imported.",
+  );
 export const candidateSchema = z
   .object({
     name: text(100, 2),
@@ -300,6 +310,8 @@ export type History = {
   details: Record<string, unknown>;
 };
 export type ModuleData = {
+  listingNames: Record<string, string>;
+  ownedMore: boolean;
   photos: Record<string, Photo[]>;
   userId: string;
   roles: string[];

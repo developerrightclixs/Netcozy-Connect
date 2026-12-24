@@ -41,6 +41,19 @@ async function bootstrap(s: Session, request: NextRequest) {
       ? "&title=ilike." +
         encodeURIComponent("%" + search.replace(/[\\%_*]/g, "\\$&") + "%")
       : "");
+  // Your own listings on this page of the site, 100 at a time.
+  const ownedPage = z.coerce
+    .number()
+    .int()
+    .min(0)
+    .max(1000)
+    .parse(request.nextUrl.searchParams.get("owned") ?? 0);
+  const ownedFilter =
+    kind === "ALL"
+      ? ""
+      : kind === "TALENT" || kind === "EVENT"
+        ? "&module=eq." + kind
+        : "&module=in.(" + v.marketModules.join(",") + ")";
   const roles = (
     await c.table<{ role: string }>("roles", "user_id=eq." + id)
   ).map((r) => r.role);
@@ -76,7 +89,11 @@ async function bootstrap(s: Session, request: NextRequest) {
     ),
     c.table<v.Listing>(
       "market_listings",
-      "owner_id=eq." + id + "&order=updated_at.desc&limit=100",
+      "owner_id=eq." +
+        id +
+        ownedFilter +
+        "&order=updated_at.desc,id.asc&limit=101&offset=" +
+        ownedPage * 100,
     ),
     c.table<v.Listing>(
       "market_listings",
@@ -106,19 +123,42 @@ async function bootstrap(s: Session, request: NextRequest) {
         )
       : Promise.resolve([]),
   ]);
+  // Inquiries can be about listings that are not on this page.
+  const known = new Set(
+      [...listings, ...owned, ...assignments].map((l) => l.id),
+    ),
+    others = [...new Set(inquiries.map((i) => i.listing_id))].filter(
+      (l) => !known.has(l),
+    );
+  const named = others.length
+    ? await c.table<{ id: string; title: string }>(
+        "market_listings",
+        "select=id,title&id=in.(" + others.join(",") + ")",
+      )
+    : [];
   const photos = await listingPhotos(
     c,
-    [...listings.slice(0, 12), ...owned, ...assignments, ...pending].map(
-      (l) => l.id,
-    ),
+    [
+      ...listings.slice(0, 12),
+      ...owned.slice(0, 100),
+      ...assignments,
+      ...pending,
+    ].map((l) => l.id),
   );
   return {
     photos,
+    listingNames: Object.fromEntries(
+      [...listings, ...owned, ...assignments, ...named].map((l) => [
+        l.id,
+        l.title,
+      ]),
+    ),
     userId: id,
     roles,
     matchingConsent,
     listings: listings.slice(0, 12),
-    owned,
+    owned: owned.slice(0, 100),
+    ownedMore: owned.length > 100,
     assignments,
     candidates,
     candidate: ownCandidates[0] ?? null,
@@ -145,6 +185,10 @@ async function mutate(s: Session, action: string, data: unknown) {
     case "listing-save":
       return c.rpc("save_market_listing", {
         input: v.listingSchema.parse(data),
+      });
+    case "listings-import":
+      return c.rpc("import_market_listings", {
+        listings: v.listingsImportSchema.parse(data),
       });
     case "listing-action":
       return c.rpc("market_listing_action", {

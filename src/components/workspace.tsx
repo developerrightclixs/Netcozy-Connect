@@ -228,7 +228,6 @@ export function Workspace({ section }: { section: string }) {
             <span className="muted">/ {section.replace("-", " ")}</span>
           </span>
           <div className="row">
-            <span className="environment-dot">Development</span>
             <button
               className="text-button"
               onClick={() => void logout()}
@@ -258,11 +257,6 @@ export function Workspace({ section }: { section: string }) {
                   : "A focused space for your next meaningful connection."}
               </p>
             </div>
-            <span className="pill">
-              {section === "properties"
-                ? "REAL ESTATE · PREVIEW"
-                : "WORKSPACE · PREVIEW"}
-            </span>
           </div>
           {error && (
             <div className="notice error" role="alert">

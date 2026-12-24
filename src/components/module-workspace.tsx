@@ -25,6 +25,7 @@ import {
 import { NavIcon } from "./brand";
 import { ListingLinks } from "./credits";
 import { PartnerLinks } from "./partner-links";
+import { BulkListings } from "./bulk-listings";
 import { PhotoGallery } from "./listing-photos";
 import { field } from "./ui";
 // `after` runs once the action is saved, before the page shows the new data.
@@ -33,6 +34,10 @@ export type ModuleRun = (
   data: unknown,
   after?: (result: unknown) => Promise<void>,
 ) => Promise<unknown>;
+const importMessage = (r: { created: number; skipped: number }) =>
+  `${r.created} ${r.created === 1 ? "draft" : "drafts"} created. ` +
+  (r.skipped ? `${r.skipped} skipped, because you already have them. ` : "") +
+  (r.created ? "Add photos below, then submit each one for review." : "");
 export function ModuleWorkspace({ section }: { section: string }) {
   const router = useRouter(),
     lock = useRef(false);
@@ -54,6 +59,7 @@ export function ModuleWorkspace({ section }: { section: string }) {
   });
   const [filter, setFilter] = useState<string>(start.category ?? initial),
     [page, setPage] = useState(0),
+    [ownedPage, setOwnedPage] = useState(0),
     [search, setSearch] = useState(""),
     [tab, setTab] = useState(start.listing ? "your listings" : "browse");
   const [data, setData] = useState<ModuleData | null>(null),
@@ -70,8 +76,13 @@ export function ModuleWorkspace({ section }: { section: string }) {
     );
   const params = useCallback(
     () =>
-      new URLSearchParams({ module: filter, page: String(page), q: search }),
-    [filter, page, search],
+      new URLSearchParams({
+        module: filter,
+        page: String(page),
+        owned: String(ownedPage),
+        q: search,
+      }),
+    [filter, page, ownedPage, search],
   );
   const load = useCallback(async () => {
     const r = await fetch("/api/modules?" + params(), { cache: "no-store" });
@@ -130,7 +141,9 @@ export function ModuleWorkspace({ section }: { section: string }) {
         setMessage(
           action === "register"
             ? "Registration recorded. Free or DEMO only; no payment was collected."
-            : "Saved successfully.",
+            : action === "listings-import"
+              ? importMessage(body.result)
+              : "Saved successfully.",
         );
       return body.result ?? true;
     } catch (e) {
@@ -422,12 +435,39 @@ export function ModuleWorkspace({ section }: { section: string }) {
                   run={run}
                 />
               </section>
+              {section === "marketplace" && (
+                <BulkListings
+                  key={"bulk-" + createKind}
+                  kind={createKind}
+                  roles={data.roles}
+                  run={run}
+                />
+              )}
               <ListingManagement
                 data={data}
                 listings={data.owned.filter(relevant)}
                 run={run}
                 refresh={load}
               />
+              {(ownedPage > 0 || data.ownedMore) && (
+                <div className="row">
+                  <button
+                    className="button secondary"
+                    disabled={ownedPage === 0}
+                    onClick={() => setOwnedPage((p) => p - 1)}
+                  >
+                    Newer listings
+                  </button>
+                  <span>Page {ownedPage + 1} of your listings</span>
+                  <button
+                    className="button secondary"
+                    disabled={!data.ownedMore}
+                    onClick={() => setOwnedPage((p) => p + 1)}
+                  >
+                    Older listings
+                  </button>
+                </div>
+              )}
               {section === "marketplace" && (
                 <section className="panel">
                   <h2>Your agent assignments</h2>

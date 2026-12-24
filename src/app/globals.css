@@ -619,19 +619,6 @@ nav a:hover {
   font-size: 11px;
   text-transform: capitalize;
 }
-.environment-dot {
-  font-size: 10px;
-  color: var(--muted);
-}
-.environment-dot:before {
-  content: "";
-  display: inline-block;
-  background: #59a781;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  margin-right: 7px;
-}
 .workspace-main {
   max-width: 1520px;
   margin: auto;
@@ -1311,9 +1298,6 @@ nav a:hover {
   .topbar {
     padding: 0 16px;
     font-size: 10px;
-  }
-  .topbar .environment-dot {
-    display: none;
   }
   .panel {
     padding: 22px 18px;

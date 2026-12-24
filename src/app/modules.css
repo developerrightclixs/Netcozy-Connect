@@ -238,3 +238,11 @@
 .photo-manager h4 {
   margin: 0 0 8px;
 }
+.bulk-rows {
+  max-height: 420px;
+  overflow: auto;
+  margin-bottom: 16px;
+}
+.bulk-problem {
+  color: #a33227;
+}
