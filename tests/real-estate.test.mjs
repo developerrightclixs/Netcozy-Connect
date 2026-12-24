@@ -530,7 +530,15 @@ test("Phase 2 SQL ownership, imports, independent reviews and delivery snapshots
           (await as(C, "select * from storage.objects")).rows.length,
           0,
         );
-        await assert.rejects(as(A, "delete from storage.objects"));
+        // No policy allows deleting evidence, so nothing is removed.
+        assert.equal(
+          (await as(A, "delete from storage.objects returning id")).rows.length,
+          0,
+        );
+        assert.equal(
+          (await as(A, "select id from storage.objects")).rows.length,
+          1,
+        );
       },
     );
   } finally {

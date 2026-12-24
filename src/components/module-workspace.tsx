@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import type { ModuleData, Listing, Module } from "@/features/modules/domain";
 import {
@@ -24,6 +25,7 @@ import {
 import { NavIcon } from "./brand";
 import { ListingLinks } from "./credits";
 import { PartnerLinks } from "./partner-links";
+import { PhotoGallery } from "./listing-photos";
 import { field } from "./ui";
 export type ModuleRun = (action: string, data: unknown) => Promise<unknown>;
 export function ModuleWorkspace({ section }: { section: string }) {
@@ -293,6 +295,14 @@ export function ModuleWorkspace({ section }: { section: string }) {
                         }
                       />
                       <small>{moduleLabels[l.module]}</small>
+                      {data.photos[l.id] && (
+                        <Image
+                          unoptimized
+                          fill
+                          src={data.photos[l.id][0].url}
+                          alt=""
+                        />
+                      )}
                     </span>
                     <strong>{l.title}</strong>
                     <span>{l.region}</span>
@@ -405,6 +415,7 @@ export function ModuleWorkspace({ section }: { section: string }) {
                 data={data}
                 listings={data.owned.filter(relevant)}
                 run={run}
+                refresh={load}
               />
               {section === "marketplace" && (
                 <section className="panel">
@@ -418,6 +429,10 @@ export function ModuleWorkspace({ section }: { section: string }) {
                         {l.title} · v{l.revision}
                       </h3>
                       <p>{l.summary}</p>
+                      <PhotoGallery
+                        photos={data.photos[l.id]}
+                        title={l.title}
+                      />
                       <Facts listing={l} />
                       <p>
                         Content status: {l.status}.{" "}
@@ -506,6 +521,7 @@ function ListingDetail({
       <span className={"badge " + (l.is_demo ? "demo" : "")}>
         {l.is_demo ? "DEMO · FICTITIOUS" : "SUPPLIED · UNVERIFIED"}
       </span>
+      <PhotoGallery photos={data.photos[l.id]} title={l.title} />
       <p>{l.summary}</p>
       <p>
         {l.region} · {formatPrice(l.price_minor, l.currency)}

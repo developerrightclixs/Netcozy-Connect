@@ -42,7 +42,9 @@ export async function fixture(port = 4874) {
         const bytes = Buffer.concat(chunks);
         const bucket = url.pathname.includes("/netcozy-studio-assets/")
           ? "netcozy-studio-assets"
-          : "netcozy-property-evidence";
+          : url.pathname.includes("/netcozy-listing-photos")
+            ? "netcozy-listing-photos"
+            : "netcozy-property-evidence";
         const binaryUpload = url.pathname.startsWith(
           "/storage/v1/object/" + bucket + "/",
         );
@@ -168,6 +170,42 @@ export async function fixture(port = 4874) {
         await db.exec(
           "set role " + (service ? "service_role" : "authenticated"),
         );
+        if (binaryUpload && req.method === "DELETE") {
+          const key = url.pathname.slice(
+            ("/storage/v1/object/" + bucket + "/").length,
+          );
+          const gone = await db.query(
+            "delete from storage.objects where bucket_id=$1 and name=$2 returning id",
+            [bucket, key],
+          );
+          if (!gone.rows.length) return send(400, {});
+          stored.delete(key);
+          return send(200, {});
+        }
+        if (
+          url.pathname === "/storage/v1/object/sign/" + bucket &&
+          req.method === "POST"
+        ) {
+          const visible = await db.query(
+            "select name from storage.objects where bucket_id=$1 and name=any($2)",
+            [bucket, data.paths],
+          );
+          return send(
+            200,
+            data.paths.map((path) => {
+              if (!visible.rows.some((r) => r.name === path))
+                return { path, signedURL: null, error: "Not found" };
+              const token = randomUUID();
+              signedTokens.set(token, path);
+              return {
+                path,
+                signedURL:
+                  "/object/sign/" + bucket + "/" + path + "?token=" + token,
+                error: null,
+              };
+            }),
+          );
+        }
         if (binaryUpload && req.method === "POST") {
           const key = decodeURIComponent(
             url.pathname.slice(("/storage/v1/object/" + bucket + "/").length),
@@ -220,6 +258,8 @@ export async function fixture(port = 4874) {
             nc_touch_presence: ["here"],
             nc_members: ["search"],
             nc_analytics: ["days", "everyone"],
+            nc_market_photo: ["input"],
+            nc_market_photo_list: ["listings"],
             nc_request_password_reset: ["subject"],
             nc_credit_overview: [],
             nc_spend_credits: ["feature_id", "credits"],

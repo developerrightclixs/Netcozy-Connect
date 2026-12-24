@@ -191,6 +191,12 @@ export const checkinSchema = z
     reference: text(32).regex(/^[a-f0-9]{32}$/),
   })
   .strict();
+export const MAX_PHOTOS = 8;
+export const MAX_PHOTO_BYTES = 2097152;
+export const photoActionSchema = z
+  .object({ action: z.enum(["cover", "remove"]), id: z.string().uuid() })
+  .strict();
+export type Photo = { id: string; url: string };
 export type Listing = {
   id: string;
   owner_id: string | null;
@@ -294,6 +300,7 @@ export type History = {
   details: Record<string, unknown>;
 };
 export type ModuleData = {
+  photos: Record<string, Photo[]>;
   userId: string;
   roles: string[];
   matchingConsent: boolean;

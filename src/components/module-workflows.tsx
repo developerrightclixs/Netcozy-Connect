@@ -4,6 +4,7 @@ import type { ModuleData } from "@/features/modules/domain";
 import { rankCandidates, formatPrice } from "@/features/modules/domain";
 import type { ModuleRun } from "./module-workspace";
 import { Facts } from "./module-workspace";
+import { PhotoGallery } from "./listing-photos";
 import { field } from "./ui";
 export function TalentProfile({
   data,
@@ -541,6 +542,7 @@ export function ModuleReviews({
             <span className={"badge " + (l.is_demo ? "demo" : "")}>
               {l.is_demo ? "DEMO · FICTITIOUS" : "SELF-SUPPLIED · UNVERIFIED"}
             </span>
+            <PhotoGallery photos={data.photos[l.id]} title={l.title} />
             <p>{l.summary}</p>
             <p>
               {l.region} · {formatPrice(l.price_minor, l.currency)}

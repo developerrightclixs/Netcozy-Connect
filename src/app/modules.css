@@ -74,6 +74,7 @@
 }
 .module-card-art .badge {
   position: absolute;
+  z-index: 1;
   top: 12px;
   left: 12px;
   background: #fff;
@@ -197,4 +198,43 @@
   .event-ticket {
     break-inside: avoid;
   }
+}
+.module-card-art > img {
+  object-fit: cover;
+  border-radius: 16px;
+}
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 12px 0 20px;
+}
+.photo-grid > a,
+.photo-grid > figure > div {
+  display: block;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #e7ebf1;
+}
+.photo-grid img {
+  object-fit: cover;
+}
+.photo-grid figure {
+  margin: 0;
+}
+.photo-grid figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+.photo-manager {
+  margin: 16px 0;
+}
+.photo-manager h4 {
+  margin: 0 0 8px;
 }

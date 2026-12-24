@@ -36,7 +36,10 @@ export class Supabase {
     return this.uploadPrivate("netcozy-property-evidence", key, bytes, mime);
   }
   async uploadPrivate(
-    bucket: "netcozy-property-evidence" | "netcozy-studio-assets",
+    bucket:
+      | "netcozy-property-evidence"
+      | "netcozy-studio-assets"
+      | "netcozy-listing-photos",
     key: string,
     bytes: Uint8Array,
     mime: string,

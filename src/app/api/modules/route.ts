@@ -9,6 +9,7 @@ import {
 import { isAdmin, latestConsent } from "@/features/core/domain";
 import { failure } from "@/features/real-estate/server-error";
 import * as v from "@/features/modules/domain";
+import { listingPhotos, photoBucket } from "@/features/modules/photos";
 import {
   eventRegistration,
   livePayments,
@@ -105,7 +106,14 @@ async function bootstrap(s: Session, request: NextRequest) {
         )
       : Promise.resolve([]),
   ]);
+  const photos = await listingPhotos(
+    c,
+    [...listings.slice(0, 12), ...owned, ...assignments, ...pending].map(
+      (l) => l.id,
+    ),
+  );
   return {
+    photos,
     userId: id,
     roles,
     matchingConsent,
@@ -142,6 +150,21 @@ async function mutate(s: Session, action: string, data: unknown) {
       return c.rpc("market_listing_action", {
         input: v.listingActionSchema.parse(data),
       });
+    case "photo": {
+      const input = v.photoActionSchema.parse(data);
+      const photo = await c.rpc<{ object_key: string }>("market_photo", {
+        input,
+      });
+      // The record is gone, so the photo is no longer shown even if this fails.
+      if (input.action === "remove")
+        await c
+          .request(
+            "/storage/v1/object/" + photoBucket + "/" + photo.object_key,
+            "DELETE",
+          )
+          .catch(() => undefined);
+      return true;
+    }
     case "agent-save":
       return c.rpc("save_market_agent", { input: v.agentSchema.parse(data) });
     case "candidate-save":

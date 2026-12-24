@@ -2,6 +2,7 @@
 import type { Module, ModuleData, Listing } from "@/features/modules/domain";
 import { moduleLabels, formatPrice } from "@/features/modules/domain";
 import type { ModuleRun } from "./module-workspace";
+import { PhotoManager } from "./listing-photos";
 import { field } from "./ui";
 type Spec = {
   key: string;
@@ -338,6 +339,11 @@ export function ListingEditor({
         content approval and agent acceptance. Events with active orders must be
         cancelled before editing.
       </p>
+      {!l && kind !== "TALENT" && (
+        <p className="fine">
+          Save the draft first. You can then add photos to it below.
+        </p>
+      )}
       <button className="button secondary">
         {l ? "Save revised listing" : "Save listing draft"}
       </button>
@@ -348,10 +354,12 @@ export function ListingManagement({
   data,
   listings,
   run,
+  refresh,
 }: {
   data: ModuleData;
   listings: Listing[];
   run: ModuleRun;
+  refresh: () => Promise<void>;
 }) {
   return (
     <section className="panel">
@@ -380,6 +388,14 @@ export function ListingManagement({
                 ? "Current revision accepted"
                 : "Acceptance required"}
             </p>
+          )}
+          {l.module !== "TALENT" && l.status !== "ARCHIVED" && (
+            <PhotoManager
+              listing={l}
+              photos={data.photos[l.id]}
+              run={run}
+              refresh={refresh}
+            />
           )}
           <details>
             <summary>Edit listing</summary>

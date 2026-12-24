@@ -141,6 +141,11 @@ Phase 1 implementation is prepared and locally exercised; it is not declared ful
 - [x] Yacht and aircraft sellers no longer need an agent; a chosen agent must still accept.
 - [ ] Apply 202612240022 to the hosted project before deploying.
 
+### Listing photos - 2026-12-24
+
+- [x] Up to eight photos per marketplace or event listing, resized in the browser, shown on cards, details and the admin review. New photos need a new review.
+- [ ] Apply 202612240023 to the hosted project and check one real upload.
+
 ## Clinical studies demo
 
 - [x] Public ClinicalTrials.gov search with study titles, registry statuses and source links.
