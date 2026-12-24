@@ -135,6 +135,12 @@ Phase 1 implementation is prepared and locally exercised; it is not declared ful
 - [x] Analytics page: members see their own listing responses, partner link visits and referrals; administrators also see the whole platform.
 - [ ] Apply 202612240021 to the hosted project.
 
+### Real estate listings - 2026-12-24
+
+- [x] Members list property for sale or rent in the Marketplace, an administrator reviews it, and other members send in-app inquiries. Private property records are unchanged.
+- [x] Yacht and aircraft sellers no longer need an agent; a chosen agent must still accept.
+- [ ] Apply 202612240022 to the hosted project before deploying.
+
 ## Clinical studies demo
 
 - [x] Public ClinicalTrials.gov search with study titles, registry statuses and source links.

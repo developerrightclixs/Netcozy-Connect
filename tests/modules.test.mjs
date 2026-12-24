@@ -327,12 +327,13 @@ test("Phase 3 actual PostgreSQL roles, consent, reviews, agents, inquiries and t
       },
     );
     await t.test(
-      "yacht and aircraft require opted-in agent acceptance for each revision",
+      "a chosen yacht or aircraft agent must opt in and accept each revision",
       async () => {
         await assert.rejects(
           save(A, {
             ...base,
             module: "YACHT",
+            agent_id: D,
             facts: { length_m: 42, year: 2019, guests: 12, offer: "CHARTER" },
           }),
         );

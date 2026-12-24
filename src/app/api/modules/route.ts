@@ -34,7 +34,7 @@ async function bootstrap(s: Session, request: NextRequest) {
     (kind === "ALL"
       ? ""
       : kind === "MARKET"
-        ? "&module=in.(YACHT,AVIATION,VEHICLE)"
+        ? "&module=in.(" + v.marketModules.join(",") + ")"
         : "&module=eq." + kind) +
     (search
       ? "&title=ilike." +

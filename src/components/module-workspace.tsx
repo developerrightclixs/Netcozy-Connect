@@ -3,7 +3,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ModuleData, Listing, Module } from "@/features/modules/domain";
-import { moduleLabels, formatPrice } from "@/features/modules/domain";
+import {
+  marketModules,
+  moduleLabels,
+  formatPrice,
+} from "@/features/modules/domain";
 import { WorkspaceLoader } from "./workspace-loader";
 import {
   ListingEditor,
@@ -34,7 +38,7 @@ export function ModuleWorkspace({ section }: { section: string }) {
       category = query.get("category") ?? "";
     return section === "marketplace"
       ? {
-          category: ["YACHT", "AVIATION", "VEHICLE"].includes(category)
+          category: marketModules.includes(category as Module)
             ? (category as Module)
             : null,
           listing: query.get("tab") === "listings",
@@ -129,7 +133,7 @@ export function ModuleWorkspace({ section }: { section: string }) {
       ? l.module === "TALENT"
       : section === "events"
         ? l.module === "EVENT"
-        : ["YACHT", "AVIATION", "VEHICLE"].includes(l.module);
+        : marketModules.includes(l.module);
   return (
     <div className="module-workspace">
       <div className="notice">
@@ -189,11 +193,17 @@ export function ModuleWorkspace({ section }: { section: string }) {
       )}
       {section === "marketplace" && tab === "browse" && (
         <PartnerLinks
-          title="Search live yachts & aircraft"
+          title={
+            filter === "PROPERTY"
+              ? "Search live real estate"
+              : "Search live yachts & aircraft"
+          }
           categories={
             filter === "MARKET"
               ? ["YACHT", "AVIATION"]
-              : filter === "YACHT" || filter === "AVIATION"
+              : filter === "YACHT" ||
+                  filter === "AVIATION" ||
+                  filter === "PROPERTY"
                 ? [filter]
                 : []
           }
@@ -230,13 +240,11 @@ export function ModuleWorkspace({ section }: { section: string }) {
                       }}
                     >
                       <option value="MARKET">All marketplace</option>
-                      {(["YACHT", "AVIATION", "VEHICLE"] as Module[]).map(
-                        (m) => (
-                          <option key={m} value={m}>
-                            {moduleLabels[m]}
-                          </option>
-                        ),
-                      )}
+                      {marketModules.map((m) => (
+                        <option key={m} value={m}>
+                          {moduleLabels[m]}
+                        </option>
+                      ))}
                     </select>
                   </label>
                 )}
@@ -279,7 +287,9 @@ export function ModuleWorkspace({ section }: { section: string }) {
                               ? "events"
                               : l.module === "VEHICLE"
                                 ? "vehicles"
-                                : "properties"
+                                : l.module === "YACHT"
+                                  ? "marketplace"
+                                  : "properties"
                         }
                       />
                       <small>{moduleLabels[l.module]}</small>
@@ -297,7 +307,7 @@ export function ModuleWorkspace({ section }: { section: string }) {
                     </small>
                     <b>
                       {formatPrice(l.price_minor, l.currency)}
-                      {l.module === "EVENT" ? " / ticket" : ""}
+                      {l.module === "EVENT" ? " / ticket" : rentSuffix(l)}
                     </b>
                   </button>
                 ))}
@@ -364,8 +374,8 @@ export function ModuleWorkspace({ section }: { section: string }) {
                 <p>
                   You need the matching profile type: Seller, Recruiter or Event
                   organizer. Turn it on under{" "}
-                  <Link href="/onboarding">Profile & goals</Link>. Broker and
-                  agent listings need an approved Agent. All new listings start
+                  <Link href="/onboarding">Profile & goals</Link>. Broker
+                  vehicle listings need the Agent role. All new listings start
                   as drafts.
                 </p>
                 {section === "marketplace" && (
@@ -376,13 +386,11 @@ export function ModuleWorkspace({ section }: { section: string }) {
                       value={createKind}
                       onChange={(e) => setCreateKind(e.target.value as Module)}
                     >
-                      {(["YACHT", "AVIATION", "VEHICLE"] as Module[]).map(
-                        (m) => (
-                          <option value={m} key={m}>
-                            {moduleLabels[m]}
-                          </option>
-                        ),
-                      )}
+                      {marketModules.map((m) => (
+                        <option value={m} key={m}>
+                          {moduleLabels[m]}
+                        </option>
+                      ))}
                     </select>
                   </label>
                 )}
@@ -449,6 +457,10 @@ export function ModuleWorkspace({ section }: { section: string }) {
     </div>
   );
 }
+const rentSuffix = (l: Listing) =>
+  l.module === "PROPERTY" && l.facts.offer === "RENT" && l.price_minor !== null
+    ? " / month"
+    : "";
 export function Facts({ listing }: { listing: Listing }) {
   return (
     <dl className="property-payload">
@@ -497,6 +509,7 @@ function ListingDetail({
       <p>{l.summary}</p>
       <p>
         {l.region} · {formatPrice(l.price_minor, l.currency)}
+        {rentSuffix(l)}
       </p>
       <Facts listing={l} />
       <ListingLinks listing={l.id} />
@@ -547,7 +560,7 @@ function ListingDetail({
               : "Global demo opportunity: browse matching only. No real employer or application destination exists."}
           </p>
         ))}
-      {["YACHT", "AVIATION", "VEHICLE"].includes(l.module) &&
+      {marketModules.includes(l.module) &&
         (l.owner_id && l.owner_id !== data.userId ? (
           <form
             onSubmit={(e) => {

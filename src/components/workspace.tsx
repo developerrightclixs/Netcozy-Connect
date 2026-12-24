@@ -26,7 +26,7 @@ const nav = [
   ["pipeline", "My pipeline", "▤"],
   ["properties", "Properties & forms", "⌂"],
   ["talent", "Talent & testers", ""],
-  ["marketplace", "Yachts & vehicles", ""],
+  ["marketplace", "Marketplace", ""],
   ["events", "Events & tickets", ""],
   ["li3k-studio", "LI3K Studio", ""],
   ["studies", "Clinical studies", ""],

@@ -34,7 +34,7 @@ export const profileTypes = [
   {
     role: "SELLER",
     label: "Seller",
-    text: "Create yacht, aircraft and vehicle listings. An administrator reviews each one before it is published.",
+    text: "Create yacht, aircraft, vehicle and real estate listings. An administrator reviews each one before it is published.",
   },
   {
     role: "RECRUITER",

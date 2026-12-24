@@ -130,8 +130,8 @@ export function Overview({ data: d }: { data: WorkspaceData }) {
           ],
           [
             "marketplace",
-            "Yachts & vehicles",
-            "Assigned agents and structured inquiries",
+            "Marketplace",
+            "Yachts, aircraft, vehicles and real estate",
           ],
           ["events", "Events & tickets", "Free registration and demo checkout"],
         ].map(([path, title, hint]) => (

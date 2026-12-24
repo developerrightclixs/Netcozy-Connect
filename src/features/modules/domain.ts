@@ -5,14 +5,23 @@ export const modules = [
   "AVIATION",
   "VEHICLE",
   "EVENT",
+  "PROPERTY",
 ] as const;
 export type Module = (typeof modules)[number];
+// The categories shown together on the Marketplace page.
+export const marketModules: Module[] = [
+  "YACHT",
+  "AVIATION",
+  "VEHICLE",
+  "PROPERTY",
+];
 export const moduleLabels: Record<Module, string> = {
   TALENT: "Talent & testers",
   YACHT: "Yachts",
   AVIATION: "Aviation",
   VEHICLE: "Vehicles",
   EVENT: "Events",
+  PROPERTY: "Real estate",
 };
 const text = (max: number, min = 0) => z.string().trim().min(min).max(max);
 const skills = z.array(text(50, 1)).min(1).max(20);
@@ -52,6 +61,14 @@ export const factsSchemas = {
       mileage_km: z.number().min(0).max(10000000),
       fuel: text(40, 2),
       seller_type: z.enum(["DEALER", "BROKER"]),
+    })
+    .strict(),
+  PROPERTY: z
+    .object({
+      offer: z.enum(["SALE", "RENT"]),
+      property_type: z.enum(["HOUSE", "APARTMENT", "LAND", "COMMERCIAL"]),
+      bedrooms: z.number().int().min(0).max(100),
+      area_sqm: z.number().min(1).max(100000000),
     })
     .strict(),
   EVENT: z

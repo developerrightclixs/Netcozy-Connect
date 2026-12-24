@@ -65,7 +65,7 @@ export const purposes: Record<string, Purpose> = {
     intent: "buy",
     target_intent: "sell",
     goal: "Find a property",
-    path: "/properties",
+    path: "/marketplace?category=PROPERTY",
   },
   "sell-real-estate": {
     label: "Selling real estate",
@@ -73,7 +73,7 @@ export const purposes: Record<string, Purpose> = {
     intent: "sell",
     target_intent: "buy",
     goal: "Sell a property",
-    path: "/properties",
+    path: "/marketplace?category=PROPERTY&tab=listings",
   },
   events: {
     label: "Events & tickets",

@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import type {
   RealEstateData,
   Property,
@@ -168,10 +169,30 @@ export function PropertyWorkspace() {
         </div>
       )}
       {tab === "properties" && !selected && (
-        <PartnerLinks
-          title="Search live real estate"
-          categories={["PROPERTY"]}
-        />
+        <>
+          <section className="panel" aria-label="Member real estate">
+            <h2>Buy, sell or rent with other members</h2>
+            <p>
+              Properties you add on this page stay private. To let members see a
+              property and contact you, list it in the Marketplace.
+            </p>
+            <div className="row">
+              <Link className="button" href="/marketplace?category=PROPERTY">
+                Browse member listings
+              </Link>
+              <Link
+                className="button secondary"
+                href="/marketplace?category=PROPERTY&tab=listings"
+              >
+                List a property
+              </Link>
+            </div>
+          </section>
+          <PartnerLinks
+            title="Search live real estate"
+            categories={["PROPERTY"]}
+          />
+        </>
       )}
       {!data ? (
         <WorkspaceLoader property />

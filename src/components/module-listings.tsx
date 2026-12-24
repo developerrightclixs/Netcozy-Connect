@@ -78,6 +78,29 @@ const specs: Record<Module, Spec[]> = {
     { key: "fuel", label: "Fuel / power type" },
     { key: "seller_type", label: "Seller type", options: ["DEALER", "BROKER"] },
   ],
+  PROPERTY: [
+    { key: "offer", label: "For sale or rent", options: ["SALE", "RENT"] },
+    {
+      key: "property_type",
+      label: "Property type",
+      options: ["HOUSE", "APARTMENT", "LAND", "COMMERCIAL"],
+    },
+    {
+      key: "bedrooms",
+      label: "Bedrooms (0 if none)",
+      type: "number",
+      min: 0,
+      max: 100,
+    },
+    {
+      key: "area_sqm",
+      label: "Size (square metres)",
+      type: "number",
+      min: 1,
+      max: 100000000,
+      step: "0.01",
+    },
+  ],
   EVENT: [
     {
       key: "starts_at",
@@ -155,9 +178,7 @@ export function ListingEditor({
           price_minor: price === "" ? null : Math.round(Number(price) * 100),
           currency: field(f, "currency"),
           is_demo: l?.is_demo ?? f.has("is_demo"),
-          agent_id: ["YACHT", "AVIATION"].includes(kind)
-            ? field(f, "agent_id")
-            : null,
+          agent_id: f.get("agent_id") || null,
         });
       }}
     >
@@ -180,6 +201,7 @@ export function ListingEditor({
             minLength={2}
             maxLength={100}
             defaultValue={l?.region}
+            placeholder={kind === "PROPERTY" ? "City, country" : undefined}
           />
         </label>
       </div>
@@ -262,7 +284,9 @@ export function ListingEditor({
             ? "Compensation amount"
             : kind === "EVENT"
               ? "Price per ticket"
-              : "Asking price / charter rate"}
+              : kind === "PROPERTY"
+                ? "Asking price / rent per month"
+                : "Asking price / charter rate"}
           <input
             name="price"
             type="number"
@@ -284,16 +308,15 @@ export function ListingEditor({
           </select>
         </label>
       </div>
-      {["YACHT", "AVIATION"].includes(kind) && (
+      {["YACHT", "AVIATION"].includes(kind) && data.agents.length > 0 && (
         <label>
           Assigned agent
           <select
             name="agent_id"
             aria-label="Assigned agent"
-            required
             defaultValue={l?.agent_id ?? ""}
           >
-            <option value="">Choose an opted-in agent</option>
+            <option value="">No agent, I will handle it myself</option>
             {data.agents
               .filter((a) => a.active)
               .map((a) => (
