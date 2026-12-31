@@ -1,6 +1,7 @@
 ﻿import Link from "next/link";
 import { useState } from "react";
-type Prospect = {
+import { BulkInvite } from "./bulk-invite";
+export type Prospect = {
   source: string;
   id: string;
   name: string;
@@ -19,20 +20,26 @@ export function Prospects({ manager }: { manager: boolean }) {
     [airtable, setAirtable] = useState(false),
     [mail, setMail] = useState(false),
     [page, setPage] = useState(0);
+  async function post(body: unknown) {
+    const response = await fetch("/api/prospects", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await response.json();
+    if (response.ok) {
+      setRows(data.rows);
+      setMail(data.mailReady);
+      setAirtable(data.airtableReady);
+    }
+    return { ...data, status: response.status };
+  }
   async function load(action: string, id?: string, contact?: unknown) {
     setBusy(true);
     try {
-      const response = await fetch("/api/prospects", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, id, contact }),
-      });
-      const data = await response.json();
+      const data = await post({ action, id, contact });
       setMessage(data.message);
-      if (response.ok) {
-        setRows(data.rows);
-        setMail(data.mailReady);
-        setAirtable(data.airtableReady);
+      if (data.status === 200) {
         if (action === "add") {
           setQuery("");
         }
@@ -137,6 +144,7 @@ export function Prospects({ manager }: { manager: boolean }) {
               </fieldset>
             </form>
           </details>
+          <BulkInvite mail={mail} busy={busy} setBusy={setBusy} post={post} />
           <label>
             Search prospects
             <input

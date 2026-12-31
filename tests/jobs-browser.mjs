@@ -274,6 +274,40 @@ try {
   await late.getByText("no longer open for applications").waitFor();
   await late.reload();
   await late.getByText("This job is not open").waitFor();
+  // A super administrator's own job goes live without a second administrator.
+  await admin.goto(base + "/talent");
+  await tab(admin, "Your listings");
+  await admin.getByLabel("Listing title").fill("Harbour manager");
+  await admin.getByLabel("Listing region").fill("Monaco");
+  await admin
+    .getByLabel("Listing description")
+    .fill("Manage the harbour office every day.");
+  await admin.getByLabel("Required skills (comma separated)").fill("planning");
+  await admin
+    .getByLabel("Engagement / compensation terms")
+    .fill("Full time, monthly pay");
+  await admin.getByLabel("Compensation amount").fill("3000");
+  await admin.getByRole("button", { name: "Save listing draft" }).click();
+  await saved(admin);
+  await shot(admin, "jobs-publish-now");
+  admin.once("dialog", (d) => d.accept());
+  await admin.getByRole("button", { name: "Publish now" }).click();
+  await admin.getByRole("link", { name: "Open public job page" }).waitFor();
+  await guest.goto(base + "/jobs");
+  await guest.getByRole("link", { name: "Harbour manager" }).waitFor();
+  // A recruiter gets no such button, and is told who must approve.
+  await recruiter.reload();
+  await tab(recruiter, "Your listings");
+  await recruiter
+    .getByRole("button", { name: "Submit listing for review" })
+    .click();
+  await recruiter
+    .getByText("Waiting for another administrator to approve it.")
+    .waitFor();
+  assert.equal(
+    await recruiter.getByRole("button", { name: "Publish now" }).count(),
+    0,
+  );
   console.log("Jobs browser check passed");
 } finally {
   await browser?.close();

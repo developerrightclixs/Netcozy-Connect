@@ -37,6 +37,7 @@ export async function database() {
       "202612240023_listing_photos.sql",
       "202612250024_bulk_listings.sql",
       "202612310025_job_applications.sql",
+      "202701010026_super_admin_jobs.sql",
     ])
       await db.exec(
         (

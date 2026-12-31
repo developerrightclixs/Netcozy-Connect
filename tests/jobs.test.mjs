@@ -101,6 +101,102 @@ test("files are accepted by content and size, not by name", () => {
   ])
     assert.equal(readJobFile(bad, "cv.pdf"), null);
 });
+test("super admins publish only their own jobs", async (t) => {
+  const db = await database();
+  t.after(() => db.close());
+  // Running the migration again must be harmless.
+  await db.exec(
+    await readFile(
+      "supabase/migrations/202701010026_super_admin_jobs.sql",
+      "utf8",
+    ),
+  );
+  const [boss, admin, recruiter] = Array.from({ length: 3 }, () =>
+    randomUUID(),
+  );
+  for (const id of [boss, admin, recruiter])
+    await db.query("insert into auth.users(id,email) values($1::uuid,$1)", [
+      id,
+    ]);
+  await db.query(
+    "insert into nc_roles values($1,'SUPER_ADMIN'),($2,'ADMIN'),($3,'RECRUITER')",
+    [boss, admin, recruiter],
+  );
+  const as = async (user, sql, args) => {
+    await db.exec("reset role");
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)", [
+      user,
+    ]);
+    await db.exec("set role authenticated");
+    return (await db.query(sql, args)).rows[0]?.r;
+  };
+  const listing = {
+    module: "TALENT",
+    title: "Deckhand",
+    region: "Dubai",
+    summary: "Help run the yacht every day.",
+    facts: {
+      kind: "JOB",
+      skills: ["sailing"],
+      remote: false,
+      engagement: "Full time",
+    },
+    price_minor: 0,
+    currency: "USD",
+    is_demo: false,
+    agent_id: null,
+  };
+  const save = (user) =>
+    as(user, "select nc_save_job_post($1,'[]') as r", [
+      JSON.stringify(listing),
+    ]);
+  const publish = (user, id) =>
+    as(user, "select nc_publish_own_job($1) as r", [id]);
+  const action = (user, input) =>
+    as(user, "select nc_market_listing_action($1) as r", [
+      JSON.stringify(input),
+    ]);
+  for (const user of [admin, recruiter]) {
+    const own = await save(user);
+    await assert.rejects(publish(user, own.id), /Super admin required/);
+    await assert.rejects(publish(boss, own.id), /own unpublished job/);
+  }
+  const draft = await save(boss);
+  assert.equal((await publish(boss, draft.id)).status, "PUBLISHED");
+  await assert.rejects(publish(boss, draft.id), /own unpublished job/);
+  // A job that already waits for approval can be published as well.
+  const waiting = await save(boss);
+  await action(boss, { id: waiting.id, action: "submit" });
+  await assert.rejects(
+    action(boss, {
+      id: waiting.id,
+      action: "review",
+      decision: "PUBLISHED",
+      note: "My own",
+      acknowledge: true,
+    }),
+    /Independent administrator/,
+  );
+  assert.equal((await publish(boss, waiting.id)).status, "PUBLISHED");
+  await db.exec("reset role");
+  assert.equal(
+    (await db.query("select jsonb_array_length(nc_public_jobs()) as n")).rows[0]
+      .n,
+    2,
+  );
+  const { rows } = await db.query(
+    "select owner_id=reviewer_id as own,decision from nc_market_reviews",
+  );
+  assert.deepEqual(rows, Array(2).fill({ own: true, decision: "PUBLISHED" }));
+  // Other kinds of listings still cannot be reviewed by their owner.
+  await assert.rejects(
+    db.query(
+      "insert into nc_market_reviews(listing_id,owner_id,reviewer_id,revision,decision,note,snapshot) values($1,$2,$2,9,'PUBLISHED','My own car','{\"module\":\"VEHICLE\"}')",
+      [draft.id, boss],
+    ),
+    /nc_market_reviews_check/,
+  );
+});
 test("job applications: public pages, limits, private processing", async (t) => {
   const db = await database();
   t.after(() => db.close());

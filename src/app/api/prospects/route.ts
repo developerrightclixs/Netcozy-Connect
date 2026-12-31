@@ -14,6 +14,7 @@ import {
   employer,
   manualContact,
 } from "@/features/prospects/domain.mjs";
+import { MAX_RECIPIENTS } from "@/features/prospects/recipients.mjs";
 
 export const maxDuration = 60;
 function required(name: string) {
@@ -227,6 +228,10 @@ export async function POST(req: NextRequest) {
     const body = z
       .discriminatedUnion("action", [
         z.object({ action: z.literal("add"), contact: manualContact }),
+        z.object({
+          action: z.literal("add-many"),
+          contacts: z.array(manualContact).min(1).max(MAX_RECIPIENTS),
+        }),
         z.object({ action: z.literal("invite"), id: z.uuid() }),
         z.object({ action: z.enum(["list", "sync"]) }),
       ])
@@ -243,11 +248,14 @@ export async function POST(req: NextRequest) {
           : manager
             ? "Contact already exists, is registered or the 500 manual contact limit was reached."
             : "Contact already exists, is registered or your limit of 500 contacts per 7 days was reached."
-        : action.action === "sync"
-          ? (await sync()).message
-          : action.action === "invite"
-            ? await invite(action.id, actor, s.user.id)
-            : "";
+        : action.action === "add-many"
+          ? (await rpc("import", undefined, action.contacts, actor)) +
+            " new contacts saved. No email sent."
+          : action.action === "sync"
+            ? (await sync()).message
+            : action.action === "invite"
+              ? await invite(action.id, actor, s.user.id)
+              : "";
     const response = NextResponse.json({
       rows: await rpc("list", undefined, undefined, actor),
       message,

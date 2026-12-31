@@ -159,6 +159,16 @@ Phase 1 implementation is prepared and locally exercised; it is not declared ful
 - [ ] Apply 202612310025 to the hosted project before deploying, and check one real application.
 - [ ] Malware scanning of uploaded files and email notifications.
 
+### Super admins publish their own jobs - 2027-01-01
+
+- [x] A super administrator can publish their own job without a second administrator. Other listings, and other people's jobs, still need an independent review. Pending listings say who must approve them.
+- [ ] Apply 202701010026 to the hosted project before deploying.
+
+### Invite many people - 2027-01-01
+
+- [x] People onboarding accepts up to 100 comma-separated addresses, with or without names. Wrong and repeated addresses are shown first, each person gets a separate email, and sending stops at the daily limits with the rest kept for later.
+- [ ] Send one real batch from the live site.
+
 ## Clinical studies demo
 
 - [x] Public ClinicalTrials.gov search with study titles, registry statuses and source links.

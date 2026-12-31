@@ -283,6 +283,12 @@ export function ListingManagement({
   run: ModuleRun;
   refresh: () => Promise<void>;
 }) {
+  // Super administrators publish their own jobs; the database checks it again.
+  const canPublish = (l: Listing) =>
+    l.module === "TALENT" &&
+    data.roles.includes("SUPER_ADMIN") &&
+    ["DRAFT", "PENDING_REVIEW"].includes(l.status) &&
+    !!data.jobForms[l.id];
   return (
     <section className="panel">
       <h2>Your listing drafts & publications</h2>
@@ -330,6 +336,13 @@ export function ListingManagement({
               refresh={refresh}
             />
           )}
+          {l.status === "PENDING_REVIEW" && (
+            <p className="fine">
+              {canPublish(l)
+                ? "Waiting for approval. As a super administrator you can publish it yourself."
+                : "Waiting for another administrator to approve it. You cannot approve your own listing."}
+            </p>
+          )}
           <details>
             <summary>Edit listing</summary>
             <ListingEditor
@@ -341,7 +354,24 @@ export function ListingManagement({
             />
           </details>
           <div className="row property-actions">
-            {l.status === "DRAFT" && (
+            {canPublish(l) && (
+              <button
+                className="button"
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      l.is_demo
+                        ? `Publish "${l.title}" as a DEMO job? It stays inside the workspace.`
+                        : `Publish "${l.title}" now? Anyone can open it and apply.`,
+                    )
+                  )
+                    void run("job-publish", { job: l.id });
+                }}
+              >
+                Publish now
+              </button>
+            )}
+            {l.status === "DRAFT" && !canPublish(l) && (
               <button
                 className="button"
                 onClick={() =>

@@ -22,5 +22,6 @@ Apply the versioned SQL files in order using the authorized development project'
 - 202612240023_listing_photos.sql: up to eight private photos per listing (bucket netcozy-listing-photos). A new photo returns the listing to draft for review. Listings still load if this is not applied yet.
 - 202612250024_bulk_listings.sql: creates up to 100 listing drafts from a file in one step, with the same checks as single listings.
 - 202612310025_job_applications.sql: public job pages with recruiter-defined fields, applications without an account, private CV files (bucket netcozy-job-applications, 2 MB each) and applicant processing. Needs SUPABASE_SERVICE_ROLE_KEY on the server. Older jobs stay members-only until saved and approved again. Apply before deploying: saving a job needs it.
+- 202701010026_super_admin_jobs.sql: super administrators can publish their own job posts without a second administrator. Every other listing still needs an independent review. Apply before deploying: the Publish now button needs it.
 
 No production reset or destructive migration is provided. Never edit an already applied migration; introduce a new version. Future exposed tables must have appropriate grants and tested row-level security. No identity photographs or documents are collected by this phase.

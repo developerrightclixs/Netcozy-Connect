@@ -205,6 +205,11 @@ async function mutate(s: Session, action: string, data: unknown) {
           .strict()
           .parse(data),
       );
+    case "job-publish":
+      return c.rpc(
+        "publish_own_job",
+        z.object({ job: z.uuid() }).strict().parse(data),
+      );
     case "listings-import":
       return c.rpc("import_market_listings", {
         listings: v.listingsImportSchema.parse(data),

@@ -276,6 +276,7 @@ export async function fixture(port = 4874) {
             nc_market_photo_list: ["listings"],
             nc_save_job_post: ["listing", "fields"],
             nc_job_form_list: ["listings"],
+            nc_publish_own_job: ["job"],
             nc_public_jobs: ["job"],
             nc_job_apply: ["input"],
             nc_job_applicants: ["input"],
