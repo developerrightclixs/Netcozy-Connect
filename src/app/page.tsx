@@ -6,6 +6,9 @@ export default function Home() {
     <>
       <header className="landing-nav">
         <Brand href="/" />
+        <Link className="landing-jobs" href="/jobs">
+          Jobs
+        </Link>
         <LandingAccount />
       </header>
       <main className="landing">

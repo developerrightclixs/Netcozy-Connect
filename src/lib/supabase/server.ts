@@ -31,7 +31,10 @@ type Tokens = {
 };
 export class Supabase {
   private config = supabaseConfig();
-  constructor(public token?: string) {}
+  constructor(
+    public token?: string,
+    private apiKey?: string,
+  ) {}
   async uploadEvidence(key: string, bytes: Uint8Array, mime: string) {
     return this.uploadPrivate("netcozy-property-evidence", key, bytes, mime);
   }
@@ -39,7 +42,8 @@ export class Supabase {
     bucket:
       | "netcozy-property-evidence"
       | "netcozy-studio-assets"
-      | "netcozy-listing-photos",
+      | "netcozy-listing-photos"
+      | "netcozy-job-applications",
     key: string,
     bytes: Uint8Array,
     mime: string,
@@ -51,7 +55,7 @@ export class Supabase {
         {
           method: "POST",
           headers: {
-            apikey: this.config.publishableKey,
+            apikey: this.apiKey ?? this.config.publishableKey,
             Authorization: "Bearer " + this.token,
             "Content-Type": mime,
             "x-upsert": "false",
@@ -94,7 +98,7 @@ export class Supabase {
       response = await fetch(this.config.url + path, {
         method,
         headers: {
-          apikey: this.config.publishableKey,
+          apikey: this.apiKey ?? this.config.publishableKey,
           ...(this.token ? { Authorization: "Bearer " + this.token } : {}),
           ...(body ? { "Content-Type": "application/json" } : {}),
           Prefer: "return=representation",

@@ -44,7 +44,9 @@ export async function fixture(port = 4874) {
           ? "netcozy-studio-assets"
           : url.pathname.includes("/netcozy-listing-photos")
             ? "netcozy-listing-photos"
-            : "netcozy-property-evidence";
+            : url.pathname.includes("/netcozy-job-applications")
+              ? "netcozy-job-applications"
+              : "netcozy-property-evidence";
         const binaryUpload = url.pathname.startsWith(
           "/storage/v1/object/" + bucket + "/",
         );
@@ -170,6 +172,17 @@ export async function fixture(port = 4874) {
         await db.exec(
           "set role " + (service ? "service_role" : "authenticated"),
         );
+        if (
+          url.pathname === "/storage/v1/object/" + bucket &&
+          req.method === "DELETE"
+        ) {
+          const gone = await db.query(
+            "delete from storage.objects where bucket_id=$1 and name=any($2) returning name",
+            [bucket, data.prefixes],
+          );
+          for (const row of gone.rows) stored.delete(row.name);
+          return send(200, gone.rows);
+        }
         if (binaryUpload && req.method === "DELETE") {
           const key = url.pathname.slice(
             ("/storage/v1/object/" + bucket + "/").length,
@@ -215,7 +228,7 @@ export async function fixture(port = 4874) {
             [
               bucket,
               key,
-              user.id,
+              user?.id ?? null,
               JSON.stringify({
                 mimetype: req.headers["content-type"],
                 size: bytes.length,
@@ -261,6 +274,12 @@ export async function fixture(port = 4874) {
             nc_market_photo: ["input"],
             nc_import_market_listings: ["listings"],
             nc_market_photo_list: ["listings"],
+            nc_save_job_post: ["listing", "fields"],
+            nc_job_form_list: ["listings"],
+            nc_public_jobs: ["job"],
+            nc_job_apply: ["input"],
+            nc_job_applicants: ["input"],
+            nc_job_applicant_action: ["input"],
             nc_request_password_reset: ["subject"],
             nc_credit_overview: [],
             nc_spend_credits: ["feature_id", "credits"],

@@ -246,3 +246,51 @@
 .bulk-problem {
   color: #a33227;
 }
+.landing-jobs {
+  margin-left: auto;
+}
+@media (max-width: 520px) {
+  .landing-nav:has(.landing-jobs) {
+    gap: 8px;
+  }
+  .landing-nav .button {
+    white-space: nowrap;
+  }
+}
+.jobs-main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 40px 24px 60px;
+}
+.jobs-main > h1 {
+  margin-top: 20px;
+}
+.job-text,
+.applicant-answer {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.job-trap {
+  position: absolute;
+  left: -10000px;
+}
+.job-fields {
+  margin: 24px 0;
+}
+.job-field {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 0 0 16px;
+  min-width: 0;
+}
+.applicant-stages {
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.applicant-stages .button {
+  border-radius: 24px;
+  font-size: 12px;
+  padding: 8px 14px;
+  min-height: 34px;
+}

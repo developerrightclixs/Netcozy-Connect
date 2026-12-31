@@ -10,6 +10,7 @@ import {
   sendNewPhotos,
   type NewPhoto,
 } from "./listing-photos";
+import { draftFields, JobFieldsEditor, savedFields } from "./job-fields-editor";
 import { field } from "./ui";
 function localDate(value: unknown) {
   if (!value) return "";
@@ -31,7 +32,10 @@ export function ListingEditor({
 }) {
   const [photos, setPhotos] = useState<NewPhoto[]>([]),
     [reading, setReading] = useState(false),
-    [saving, setSaving] = useState(false);
+    [saving, setSaving] = useState(false),
+    [fields, setFields] = useState(() =>
+      draftFields(l ? data.jobForms[l.id] : []),
+    );
   return (
     <form
       onSubmit={async (e) => {
@@ -69,14 +73,21 @@ export function ListingEditor({
           agent_id: f.get("agent_id") || null,
         };
         setSaving(true);
-        const saved = await run("listing-save", input, async (result) => {
-          if (!l) await sendNewPhotos((result as Listing).id, photos);
-        });
+        const saved =
+          kind === "TALENT"
+            ? await run("job-save", {
+                listing: input,
+                fields: savedFields(fields),
+              })
+            : await run("listing-save", input, async (result) => {
+                if (!l) await sendNewPhotos((result as Listing).id, photos);
+              });
         setSaving(false);
         // Empty the form, so saving again does not make a second listing.
         if (saved && !l) {
           photos.forEach((p) => URL.revokeObjectURL(p.url));
           setPhotos([]);
+          setFields([]);
           form.reset();
         }
       }}
@@ -226,6 +237,9 @@ export function ListingEditor({
           </select>
         </label>
       )}
+      {kind === "TALENT" && (
+        <JobFieldsEditor fields={fields} setFields={setFields} />
+      )}
       {!l && (
         <label className="checkbox">
           <input type="checkbox" name="is_demo" />
@@ -237,6 +251,13 @@ export function ListingEditor({
         content approval and agent acceptance. Events with active orders must be
         cancelled before editing.
       </p>
+      {kind === "TALENT" && (
+        <p className="fine">
+          Once an administrator approves it, this job gets a public page that
+          anyone can open and apply on without an account. Made-up examples stay
+          inside the workspace.
+        </p>
+      )}
       {!l && kind !== "TALENT" && (
         <PhotoPicker
           photos={photos}
@@ -289,6 +310,18 @@ export function ListingManagement({
                 : "Acceptance required"}
             </p>
           )}
+          {l.status === "PUBLISHED" && !l.is_demo && data.jobForms[l.id] && (
+            <JobLink id={l.id} />
+          )}
+          {l.module === "TALENT" &&
+            l.status === "PUBLISHED" &&
+            !l.is_demo &&
+            !data.jobForms[l.id] && (
+              <p className="fine">
+                This job has no public page yet. Open Edit listing, save it and
+                submit it again to accept applications with a CV.
+              </p>
+            )}
           {l.module !== "TALENT" && l.status !== "ARCHIVED" && (
             <PhotoManager
               listing={l}
@@ -339,6 +372,28 @@ export function ListingManagement({
         </article>
       ))}
     </section>
+  );
+}
+function JobLink({ id }: { id: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="row">
+      <a href={"/jobs/" + id} target="_blank" rel="noopener">
+        Open public job page
+      </a>
+      <button
+        type="button"
+        className="text-button"
+        onClick={() =>
+          void navigator.clipboard
+            .writeText(window.location.origin + "/jobs/" + id)
+            .then(() => setCopied(true))
+            .catch(() => setCopied(false))
+        }
+      >
+        {copied ? "Link copied" : "Copy link"}
+      </button>
+    </div>
   );
 }
 export function AgentProfile({

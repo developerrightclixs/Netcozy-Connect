@@ -27,6 +27,7 @@ import { ListingLinks } from "./credits";
 import { PartnerLinks } from "./partner-links";
 import { BulkListings } from "./bulk-listings";
 import { PhotoGallery } from "./listing-photos";
+import { JobApplicants } from "./job-applicants";
 import { field } from "./ui";
 // `after` runs once the action is saved, before the page shows the new data.
 export type ModuleRun = (
@@ -177,6 +178,12 @@ export function ModuleWorkspace({ section }: { section: string }) {
         {[
           "browse",
           "your listings",
+          ...(section === "talent" &&
+          data?.roles.some((r) =>
+            ["RECRUITER", "ADMIN", "SUPER_ADMIN"].includes(r),
+          )
+            ? ["applicants"]
+            : []),
           ...(section === "talent" ? ["talent profile", "matching"] : []),
           ...(section === "marketplace" ? ["agent profile"] : []),
           "inbox",
@@ -512,6 +519,7 @@ export function ModuleWorkspace({ section }: { section: string }) {
               )}
             </>
           )}
+          {tab === "applicants" && <JobApplicants />}
           {tab === "talent profile" && <TalentProfile data={data} run={run} />}
           {tab === "matching" && <TalentMatches data={data} />}
           {tab === "agent profile" && <AgentProfile data={data} run={run} />}
@@ -580,6 +588,20 @@ function ListingDetail({
       </p>
       <Facts listing={l} />
       <ListingLinks listing={l.id} />
+      {l.status === "PUBLISHED" && !l.is_demo && data.jobForms[l.id] && (
+        <p>
+          <a
+            className="button"
+            href={"/jobs/" + l.id}
+            target="_blank"
+            rel="noopener"
+          >
+            {l.owner_id === data.userId
+              ? "Open public job page"
+              : "Apply with your CV"}
+          </a>
+        </p>
+      )}
       {l.module === "TALENT" &&
         (l.owner_id && l.owner_id !== data.userId ? (
           <form

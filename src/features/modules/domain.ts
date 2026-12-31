@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { JobField } from "../jobs/domain.ts";
 export const modules = [
   "TALENT",
   "YACHT",
@@ -313,6 +314,8 @@ export type ModuleData = {
   listingNames: Record<string, string>;
   ownedMore: boolean;
   photos: Record<string, Photo[]>;
+  // The custom fields of each job with a public application page.
+  jobForms: Record<string, JobField[]>;
   userId: string;
   roles: string[];
   matchingConsent: boolean;

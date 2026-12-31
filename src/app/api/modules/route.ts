@@ -9,6 +9,7 @@ import {
 import { isAdmin, latestConsent } from "@/features/core/domain";
 import { failure } from "@/features/real-estate/server-error";
 import * as v from "@/features/modules/domain";
+import { jobFieldsSchema, type JobField } from "@/features/jobs/domain";
 import { listingPhotos, photoBucket } from "@/features/modules/photos";
 import {
   eventRegistration,
@@ -145,8 +146,18 @@ async function bootstrap(s: Session, request: NextRequest) {
       ...pending,
     ].map((l) => l.id),
   );
+  // Jobs still load if the job application migration is not applied yet.
+  const jobs = [...listings, ...owned, ...pending]
+    .filter((l) => l.module === "TALENT")
+    .map((l) => l.id);
+  const jobForms = jobs.length
+    ? await c
+        .rpc<Record<string, JobField[]>>("job_form_list", { listings: jobs })
+        .catch(() => ({}))
+    : {};
   return {
     photos,
+    jobForms,
     listingNames: Object.fromEntries(
       [...listings, ...owned, ...assignments, ...named].map((l) => [
         l.id,
@@ -186,6 +197,14 @@ async function mutate(s: Session, action: string, data: unknown) {
       return c.rpc("save_market_listing", {
         input: v.listingSchema.parse(data),
       });
+    case "job-save":
+      return c.rpc(
+        "save_job_post",
+        z
+          .object({ listing: v.listingSchema, fields: jobFieldsSchema })
+          .strict()
+          .parse(data),
+      );
     case "listings-import":
       return c.rpc("import_market_listings", {
         listings: v.listingsImportSchema.parse(data),

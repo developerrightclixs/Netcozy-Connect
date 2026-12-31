@@ -151,6 +151,14 @@ Phase 1 implementation is prepared and locally exercised; it is not declared ful
 - [x] Sellers add up to 100 yacht, aircraft, vehicle or real estate drafts from a CSV file, with every row checked first. Development and preview labels removed.
 - [ ] Apply 202612250024 to the hosted project before deploying.
 
+### Job applications - 2026-12-31
+
+- [x] Public job pages (/jobs) where anyone applies without an account: full name, email, telephone, LinkedIn, social profile, CV and additional document are mandatory, 2 MB per file.
+- [x] Recruiters add up to 15 custom fields per job; an administrator reviews the job and its fields before it is public.
+- [x] Applicants tab for recruiters (own jobs) and administrators (all): stages, private notes, search, file downloads and permanent deletion.
+- [ ] Apply 202612310025 to the hosted project before deploying, and check one real application.
+- [ ] Malware scanning of uploaded files and email notifications.
+
 ## Clinical studies demo
 
 - [x] Public ClinicalTrials.gov search with study titles, registry statuses and source links.

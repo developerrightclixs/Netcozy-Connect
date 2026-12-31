@@ -5,6 +5,7 @@ import { rankCandidates, formatPrice } from "@/features/modules/domain";
 import type { ModuleRun } from "./module-workspace";
 import { Facts } from "./module-workspace";
 import { PhotoGallery } from "./listing-photos";
+import { JobFieldList } from "./job-fields-editor";
 import { field } from "./ui";
 export function TalentProfile({
   data,
@@ -542,6 +543,7 @@ export function ModuleReviews({
               {l.region} · {formatPrice(l.price_minor, l.currency)}
             </p>
             <Facts listing={l} />
+            <JobFieldList fields={data.jobForms[l.id]} />
             {l.agent_id && (
               <p>
                 Assigned agent acceptance:{" "}
