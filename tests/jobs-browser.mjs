@@ -94,6 +94,15 @@ try {
     .getByLabel("Engagement / compensation terms")
     .fill("Full time, monthly pay");
   await recruiter.getByLabel("Compensation amount").fill("2500");
+  // Ticking the example box warns that the job will not be public.
+  const example = recruiter.getByLabel("This is a made-up example"),
+    warning = recruiter.getByText("This job will not appear on the public");
+  assert.equal(await warning.count(), 0);
+  await example.check();
+  await warning.waitFor();
+  await shot(recruiter, "job-demo-warning");
+  await example.uncheck();
+  assert.equal(await warning.count(), 0);
   const add = recruiter.getByRole("button", { name: "Add custom field" });
   const question = recruiter.getByLabel("Field name or question");
   await add.click();
@@ -132,7 +141,16 @@ try {
   // A visitor without an account finds the job and applies.
   await guest.goto(base + "/");
   await guest.getByRole("link", { name: "Jobs", exact: true }).click();
+  await guest.getByText("1 open job", { exact: true }).waitFor();
   await shot(guest, "jobs-list");
+  await guest.setViewportSize({ width: 390, height: 844 });
+  assert.ok(
+    await guest.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  );
+  await shot(guest, "jobs-list-mobile");
+  await guest.setViewportSize({ width: 1440, height: 1000 });
   await guest.getByRole("link", { name: "Yacht deckhand" }).click();
   await guest.getByRole("heading", { name: "Apply for this job" }).waitFor();
   const send = guest.getByRole("button", { name: "Send application" });

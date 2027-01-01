@@ -29,6 +29,55 @@ export function JobFacts({ job }: { job: PublicJob }) {
     </p>
   );
 }
+export function JobCard({ job }: { job: PublicJob }) {
+  const skills = job.facts.skills;
+  return (
+    <article className="panel job-card">
+      <div className="job-card-main">
+        <div className="job-tags">
+          <span className="badge">
+            {jobKinds[job.facts.kind] ?? job.facts.kind}
+          </span>
+          {job.facts.remote && <span className="badge">Remote possible</span>}
+        </div>
+        <h2>
+          <Link href={"/jobs/" + job.id}>{job.title}</Link>
+        </h2>
+        <p className="job-place">
+          {job.region} · Updated{" "}
+          {new Date(job.updated_at).toLocaleDateString("en", {
+            dateStyle: "medium",
+            timeZone: "UTC",
+          })}
+        </p>
+        <p>
+          {job.summary.length > 240
+            ? job.summary.slice(0, 240).trimEnd() + "…"
+            : job.summary}
+        </p>
+        {skills.length > 0 && (
+          <ul className="job-skills" aria-label="Skills">
+            {skills.slice(0, 6).map((skill) => (
+              <li key={skill}>{skill}</li>
+            ))}
+            {skills.length > 6 && <li>+{skills.length - 6} more</li>}
+          </ul>
+        )}
+      </div>
+      <div className="job-card-side">
+        <div>
+          {Number(job.price_minor) > 0 && (
+            <strong>{formatPrice(job.price_minor, job.currency)}</strong>
+          )}
+          <p className="fine">{job.facts.engagement}</p>
+        </div>
+        <Link className="button" href={"/jobs/" + job.id}>
+          View and apply
+        </Link>
+      </div>
+    </article>
+  );
+}
 export function JobsUnavailable() {
   return (
     <div className="notice error" role="alert">

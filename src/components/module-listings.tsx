@@ -33,6 +33,7 @@ export function ListingEditor({
   const [photos, setPhotos] = useState<NewPhoto[]>([]),
     [reading, setReading] = useState(false),
     [saving, setSaving] = useState(false),
+    [demo, setDemo] = useState(l?.is_demo ?? false),
     [fields, setFields] = useState(() =>
       draftFields(l ? data.jobForms[l.id] : []),
     );
@@ -88,6 +89,7 @@ export function ListingEditor({
           photos.forEach((p) => URL.revokeObjectURL(p.url));
           setPhotos([]);
           setFields([]);
+          setDemo(false);
           form.reset();
         }
       }}
@@ -242,9 +244,21 @@ export function ListingEditor({
       )}
       {!l && (
         <label className="checkbox">
-          <input type="checkbox" name="is_demo" />
+          <input
+            type="checkbox"
+            name="is_demo"
+            checked={demo}
+            onChange={(e) => setDemo(e.target.checked)}
+          />
           This is a made-up example (shown as DEMO, cannot be changed later)
         </label>
+      )}
+      {kind === "TALENT" && demo && (
+        <p className="notice error" role="alert">
+          {l
+            ? "This is a DEMO job. It will not appear on the public jobs page and nobody can apply online. For a real job, create a new one and leave the made-up example box empty."
+            : "This job will not appear on the public jobs page and nobody can apply online. For a real job, clear the made-up example box."}
+        </p>
       )}
       <p className="fine">
         Submitted facts are unverified. Edits create a new draft and invalidate
